@@ -1,7 +1,7 @@
 'use client'
 import Image from 'next/image'
 import { FaGithub, FaLinkedin, FaEnvelope, FaPhone, FaMapMarkerAlt, FaGlobe } from 'react-icons/fa'
-import { useState } from 'react'
+import { useState, useEffect, useRef } from 'react'
 
 // Language data
 const translations = {
@@ -15,12 +15,12 @@ const translations = {
     about: {
       title: "Về tôi",
       story: "Câu chuyện của tôi",
-      story1: "Tôi là một software developer đam mê và technical team lead, chuyên về tối ưu hóa hệ thống và thiết kế, triển khai các ứng dụng hiệu suất cao. Với thành tích mạnh mẽ trong việc lãnh đạo team, tối ưu hóa quy trình làm việc và cung cấp giải pháp kỹ thuật hiệu quả.",
-      story2: "Tôi liên tục tìm cách nâng cao phương pháp phát triển, tích hợp công nghệ hiện đại và đảm bảo khả năng mở rộng của hệ thống. Với kinh nghiệm trong Java, Spring Framework, và các công nghệ full-stack, tôi luôn hướng đến việc tạo ra những sản phẩm chất lượng cao.",
+      story1: "Tôi là một Kỹ sư Phát triển Phần mềm đam mê và Trưởng nhóm Kỹ thuật (Technical Team Lead), chuyên sâu về tối ưu hóa hệ thống, thiết kế kiến trúc backend nâng cao và triển khai các ứng dụng doanh nghiệp (Enterprise) hiệu suất cao. Với tư duy giải quyết vấn đề thực tế, tôi tập trung vào việc quản lý đội ngũ, chuẩn hóa quy trình và cung cấp giải pháp kỹ thuật có độ tin cậy vượt trội.",
+      story2: "Tôi không ngừng nghiên cứu các phương pháp phát triển hiện đại, tích hợp AI tự động hóa và đảm bảo khả năng mở rộng (scalability) tối đa cho hệ thống. Sở hữu kinh nghiệm dày dặn với hệ sinh thái Java/Spring, hệ thống dữ liệu lớn và các kiến trúc Full-stack linh hoạt, tôi luôn hướng tới việc xây dựng các sản phẩm phần mềm bền vững và chuẩn mực.",
       education: "Giáo dục",
-      educationText: "Kỹ sư công nghệ thông tin - Đại học Công nghệ Thông tin và Truyền thông Việt - Hàn (2019-2024)",
+      educationText: "Kỹ sư Công nghệ Thông tin - Đại học Công nghệ Thông tin và Truyền thông Việt - Hàn (2019-2024)",
       experience: "Kinh nghiệm",
-      experienceText: "4+ năm phát triển phần mềm và lãnh đạo team",
+      experienceText: "4+ năm phát triển phần mềm và dẫn dắt đội ngũ kỹ thuật",
       location: "Vị trí",
       locationText: "Đà Nẵng, Việt Nam"
     },
@@ -30,25 +30,25 @@ const translations = {
         title: "Java Backend Developer",
         company: "ARCH Vietnam",
         period: "Tháng 4/2025 - Hiện tại",
-        description: "Làm việc với nhiều phiên bản Java bao gồm Java 5, Java 8, và Java 17. Thiết kế và duy trì các hệ thống backend có khả năng mở rộng sử dụng Spring Framework. Viết unit tests để đảm bảo chất lượng code và khả năng bảo trì."
+        description: "Phát triển và bảo trì các hệ thống Enterprise cốt lõi cho các tập đoàn lớn toàn cầu. Làm việc chuyên sâu với đa dạng phiên bản Java (Java 5, 8, 17) trên nền tảng Spring Framework. Thiết kế kiến trúc dữ liệu tối ưu, cải tiến mã nguồn cũ (Legacy Code) và viết Unit Tests nghiêm ngặt nhằm đảm bảo hệ thống vận hành liên tục, ổn định và dễ dàng bảo trì nâng cấp."
       },
       fullStack: {
         title: "Full Stack Developer & Team Lead",
         company: "Techzen Company Limited",
         period: "Tháng 12/2023 - Tháng 3/2025",
-        description: "Đóng vai trò vừa là backend developer vừa là team leader, thiết kế các hệ thống có khả năng mở rộng và quản lý team phát triển. Tích hợp các công nghệ tiên tiến trên nhiều dự án nội bộ và dự án cho khách hàng."
+        description: "Đảm nhiệm vai trò kép: kiến trúc sư Backend kiêm Trưởng nhóm kỹ thuật. Chịu trách nhiệm thiết kế hệ thống có khả năng chịu tải tốt, phân rã bài toán kỹ thuật và điều phối tiến độ đội ngũ phát triển. Trực tiếp tích hợp và triển khai các công nghệ tiên tiến nhất vào chuỗi dự án nội bộ lẫn các sản phẩm may đo riêng cho khách hàng doanh nghiệp."
       },
       backend: {
         title: "Backend Developer",
         company: "DIFI Soft",
         period: "Tháng 4/2022 - Tháng 11/2023",
-        description: "Đóng góp cho dự án Paave.io, một nền tảng đầu tư tích hợp giao dịch thực và mô phỏng. Xây dựng và duy trì APIs, bao gồm tích hợp đăng nhập xã hội và xử lý dữ liệu thời gian thực."
+        description: "Tham gia phát triển lõi hệ thống dự án Paave.io - nền tảng công nghệ tài chính, đầu tư tích hợp sàn giao dịch thực và giả lập. Xây dựng, tối ưu hóa hệ thống APIs bảo mật cao, xử lý đồng bộ luồng dữ liệu thời gian thực (Real-time data stream) và tích hợp các giải pháp xác thực bảo mật."
       },
       intern: {
         title: "Intern",
         company: "NCC ASIA",
         period: "Tháng 10 - Tháng 12/2021",
-        description: "Làm việc trên website thương mại điện tử giày dép sử dụng NodeJS cho backend và ReactJS cho frontend."
+        description: "Thực tập và làm quen với quy trình phát triển dự án thực tế. Tham gia xây dựng hệ thống thương mại điện tử bằng NodeJS (Backend) và ReactJS (Frontend)."
       }
     },
     skills: {
@@ -64,26 +64,36 @@ const translations = {
     },
     projects: {
       title: "Dự án nổi bật",
+      toppan: {
+        title: "TOPPAN Enterprise System",
+        description: "Hệ thống quản lý và vận hành quy mô lớn cho tập đoàn TOPPAN Nhật Bản, tập trung vào việc chuẩn hóa quy trình dữ liệu phức tạp và nâng cao tính bảo mật.",
+        type: "International Enterprise Project"
+      },
+      kobelco: {
+        title: "KOBELCO IBM Integration",
+        description: "Dự án tích hợp hệ thống quy mô lớn phối hợp cùng KOBELCO và IBM, xây dựng các cổng kết nối dữ liệu an toàn, xử lý nghiệp vụ doanh nghiệp đa tầng.",
+        type: "Enterprise Integration"
+      },
       techzai: {
         title: "Techzai - Internal Systems",
-        description: "Hệ thống nội bộ bao gồm chấm công, quản lý chi phí, đánh giá hiệu suất và cơ chế thưởng.",
-        type: "Internal Project"
+        description: "Hệ thống quản trị doanh nghiệp nội bộ tích hợp toàn diện: chấm công thông minh, quản lý chi phí trực quan, đánh giá hiệu suất (KPIs) và cơ chế thưởng tự động.",
+        type: "Internal ERP Project"
       },
       smartchat: {
         title: "Smartchat - AI Messaging",
-        description: "Nền tảng nhắn tin thời gian thực được hỗ trợ AI với khả năng dịch thuật và xử lý ngôn ngữ tự nhiên.",
+        description: "Nền tảng giao tiếp thời gian thực thế hệ mới tích hợp Trí tuệ nhân tạo (AI), hỗ trợ dịch thuật tự động đa ngôn ngữ và xử lý ngôn ngữ tự nhiên sâu.",
         type: "AI Platform"
       },
       paave: {
         title: "Paave.io - Investment Platform",
-        description: "Nền tảng đầu tư tích hợp giao dịch thực và mô phỏng với APIs xử lý dữ liệu thời gian thực.",
-        type: "Investment Platform"
+        description: "Nền tảng công nghệ tài chính cao cấp tích hợp giao dịch chứng khoán thực tế và giả lập, xử lý luồng dữ liệu thị trường biến động theo thời gian thực.",
+        type: "Fintech Platform"
       }
     },
     contact: {
       title: "Liên hệ",
       subtitle: "Hãy liên hệ với tôi",
-      description: "Tôi luôn sẵn sàng thảo luận về các cơ hội hợp tác, dự án mới hoặc chỉ đơn giản là trò chuyện về công nghệ. Hãy liên hệ với tôi!",
+      description: "Tôi luôn sẵn sàng thảo luận về các cơ hội hợp tác, dự án Enterprise mới, hoặc đơn giản là trao đổi sâu hơn về kiến trúc công nghệ. Kết nối với tôi ngay!",
       name: "Họ tên",
       email: "Email",
       message: "Tin nhắn",
@@ -93,7 +103,7 @@ const translations = {
       sendButton: "Gửi tin nhắn"
     },
     footer: {
-      copyright: "© 2024 Lê Hồng Đức. Next.js và Tailwind CSS"
+      copyright: "© 2026 Lê Hồng Đức. Next.js và Tailwind CSS"
     }
   },
   en: {
@@ -106,12 +116,12 @@ const translations = {
     about: {
       title: "About Me",
       story: "My Story",
-      story1: "I am a passionate software developer and technical team lead, specializing in system optimization and the design and implementation of high-performance applications. With a strong track record in leading teams, streamlining workflows, and delivering efficient technical solutions.",
-      story2: "I continuously seek to enhance development methodologies, integrate modern technologies, and ensure system scalability. With experience in Java, Spring Framework, and full-stack technologies, I always aim to create high-quality products.",
+      story1: "I am a passionate Software Engineer and Technical Team Lead specializing in deep system optimization, high-end backend architectural design, and the deployment of scalable enterprise applications. With a practical, problem-solving mindset, I focus on mentoring engineering teams, standardizing workflows, and delivering highly resilient technical architectures.",
+      story2: "I continuously explore modern engineering methodologies, integrate AI automation utilities, and ensure system-wide scalability. Backed by solid experience in the Java/Spring ecosystem, heavy database fine-tuning, and robust full-stack workflows, my goal is always to deliver sustainable, production-grade products.",
       education: "Education",
-      educationText: "Bachelor of Computer Science - University of Information and Communication Technology Vietnam-Korea (2019-2024)",
+      educationText: "Bachelor of Information Technology - University of Information and Communication Technology Vietnam-Korea (2019-2024)",
       experience: "Experience",
-      experienceText: "4+ years of software development and team leadership",
+      experienceText: "4+ years of professional software development and engineering team leadership",
       location: "Location",
       locationText: "Da Nang, Vietnam"
     },
@@ -121,25 +131,25 @@ const translations = {
         title: "Java Backend Developer",
         company: "ARCH Vietnam",
         period: "April 2025 - Present",
-        description: "Working with multiple Java versions including Java 5, Java 8, and Java 17. Designing and maintaining scalable backend systems using Spring Framework. Writing unit tests to ensure code quality and maintainability."
+        description: "Developing and engineering core enterprise systems for prominent global corporations. Working deeply with multiple Java versions (Java 5, 8, 17) on the Spring Framework. Designing optimized database schemas, modernizing large-scale legacy codebases, and implementing rigid Unit Testing suites to guarantee high availability and effortless system maintainability."
       },
       fullStack: {
         title: "Full Stack Developer & Team Lead",
         company: "Techzen Company Limited",
         period: "December 2023 - March 2025",
-        description: "Acted as both backend developer and team leader, designing scalable systems and managing the development team. Integrated cutting-edge technologies across multiple internal and client-facing projects."
+        description: "Served in a dual capacity as both lead Backend Architect and Technical Team Leader. Accountable for high-load system design, breaking down technical complexities, and managing cross-functional delivery timelines. Directly integrated cutting-edge technologies into both internal solutions and bespoke software for enterprise clients."
       },
       backend: {
         title: "Backend Developer",
         company: "DIFI Soft",
         period: "April 2022 - November 2023",
-        description: "Contributed to Paave.io, an investment platform integrating real and simulated trading. Built and maintained APIs, including social login integration and real-time data processing."
+        description: "Contributed to the core infrastructure of Paave.io—a high-performance fintech and investment platform integrating real and simulated asset trading. Built and optimized highly secured APIs, managed real-time data streaming pipelines, and resolved complex authorization workflows."
       },
       intern: {
         title: "Intern",
         company: "NCC ASIA",
         period: "October - December 2021",
-        description: "Worked on a footwear e-commerce site using NodeJS for backend and ReactJS for frontend."
+        description: "Gained early industry experience in a professional software development cycle. Assisted in building an e-commerce platform using NodeJS for the backend and ReactJS for the frontend."
       }
     },
     skills: {
@@ -155,26 +165,36 @@ const translations = {
     },
     projects: {
       title: "Featured Projects",
+      toppan: {
+        title: "TOPPAN Enterprise System",
+        description: "Large-scale management and operational infrastructure engineered for TOPPAN Japan, focusing on complex data pipeline standardization and rigorous security standards.",
+        type: "International Enterprise Project"
+      },
+      kobelco: {
+        title: "KOBELCO IBM Integration",
+        description: "A major multi-party integration initiative in collaboration with KOBELCO and IBM, delivering highly secure data gateways and multi-tier business logic processing.",
+        type: "Enterprise Integration"
+      },
       techzai: {
         title: "Techzai - Internal Systems",
-        description: "Internal systems for timekeeping, expense management, performance review, and reward mechanisms.",
-        type: "Internal Project"
+        description: "A comprehensive internal ERP system featuring smart automated timekeeping, visual expense monitoring, performance reviews (KPIs), and automated reward mechanisms.",
+        type: "Internal ERP Project"
       },
       smartchat: {
         title: "Smartchat - AI Messaging",
-        description: "AI-powered real-time messaging and translation platform with natural language processing capabilities.",
+        description: "A next-generation real-time messaging solution powered by AI, supporting multi-language automated translation and deep natural language processing.",
         type: "AI Platform"
       },
       paave: {
         title: "Paave.io - Investment Platform",
-        description: "Investment platform integrating real and simulated trading with real-time data processing APIs.",
-        type: "Investment Platform"
+        description: "A premium fintech architecture blending real-market and simulated asset trading, designed to process high-frequency real-time market data streams.",
+        type: "Fintech Platform"
       }
     },
     contact: {
       title: "Contact",
       subtitle: "Get in Touch",
-      description: "I'm always ready to discuss collaboration opportunities, new projects, or simply chat about technology. Feel free to reach out!",
+      description: "I'm always open to discussing strategic collaboration opportunities, new large-scale enterprise projects, or deep-diving into tech architectures. Let's connect!",
       name: "Full Name",
       email: "Email",
       message: "Message",
@@ -184,35 +204,142 @@ const translations = {
       sendButton: "Send Message"
     },
     footer: {
-      copyright: "© 2024 Le Hong Duc. Made with Next.js and Tailwind CSS"
+      copyright: "© 2026 Le Hong Duc. Built with Next.js and Tailwind CSS"
     }
   }
+};
+
+function useScrollReveal() {
+  const ref = useRef<HTMLElement>(null)
+
+  useEffect(() => {
+    const root = ref.current
+    if (!root) return
+
+    const elements = root.querySelectorAll('.reveal')
+    const observer = new IntersectionObserver(
+      (entries) => {
+        entries.forEach((entry) => {
+          if (entry.isIntersecting) {
+            entry.target.classList.add('visible')
+            observer.unobserve(entry.target)
+          }
+        })
+      },
+      { threshold: 0.12, rootMargin: '0px 0px -40px 0px' }
+    )
+
+    elements.forEach((el) => observer.observe(el))
+    return () => observer.disconnect()
+  }, [])
+
+  return ref
+}
+
+function SkillTags({ skills }: { skills: string[] }) {
+  return (
+    <div className="flex flex-wrap gap-2">
+      {skills.map((skill) => (
+        <span key={skill} className="tag-chip">{skill}</span>
+      ))}
+    </div>
+  )
 }
 
 export default function Home() {
   const [language, setLanguage] = useState('vi')
   const t = translations[language as keyof typeof translations]
+  const mainRef = useScrollReveal()
+
+  const experienceItems = [
+    {
+      key: 'javaBackend',
+      tags: ['Java', 'Spring Framework', 'Unit Testing', 'Enterprise Solutions'],
+      offset: 'lg:col-start-2 lg:col-span-5',
+    },
+    {
+      key: 'fullStack',
+      tags: ['Team Leadership', 'System Design', 'Full Stack', 'Project Management'],
+      offset: 'lg:col-start-1 lg:col-span-6',
+    },
+    {
+      key: 'backend',
+      tags: ['API Development', 'Real-time Data', 'Fintech', 'Trading Platform'],
+      offset: 'lg:col-start-3 lg:col-span-5',
+    },
+    {
+      key: 'intern',
+      tags: ['NodeJS', 'ReactJS', 'E-commerce'],
+      offset: 'lg:col-start-1 lg:col-span-4',
+    },
+  ] as const
+
+  const projectItems = [
+    {
+      key: 'toppan',
+      slug: 'TOPPAN',
+      tags: ['Java', 'Spring Framework', 'Enterprise', 'Legacy Code'],
+      layout: 'lg:col-span-7',
+      gradient: 'from-accent/25 via-canvas-muted to-white/[0.03]',
+      variant: 'hero' as const,
+    },
+    {
+      key: 'kobelco',
+      slug: 'KOBELCO',
+      tags: ['Enterprise Integration', 'IBM', 'Java', 'Spring'],
+      layout: 'lg:col-span-6 lg:col-start-1',
+      gradient: 'from-white/[0.06] via-canvas-muted to-accent/15',
+      variant: 'compact' as const,
+    },
+    {
+      key: 'techzai',
+      slug: 'Techzai',
+      tags: ['Team Lead', 'Java', 'Spring Boot'],
+      layout: 'lg:col-span-6 lg:col-start-7',
+      gradient: 'from-accent/20 via-canvas-muted to-signal/10',
+      variant: 'hero' as const,
+    },
+    {
+      key: 'smartchat',
+      slug: 'Smartchat',
+      tags: ['Team Lead', 'AI', 'Real-time'],
+      layout: 'lg:col-span-5 lg:col-start-1',
+      gradient: 'from-signal/15 via-canvas-muted to-accent/10',
+      variant: 'compact' as const,
+    },
+    {
+      key: 'paave',
+      slug: 'Paave.io',
+      tags: ['Backend', 'Trading', 'Real-time'],
+      layout: 'lg:col-span-7 lg:col-start-3',
+      gradient: 'from-white/[0.04] via-canvas-muted to-accent/15',
+      variant: 'split' as const,
+    },
+  ] as const
 
   return (
-    <main className="min-h-screen bg-gradient-to-br from-slate-900 via-purple-900 to-slate-900">
+    <main ref={mainRef} className="relative min-h-screen bg-canvas text-ink overflow-x-hidden">
+      <div className="ambient-glow" aria-hidden="true" />
+      <div className="grain-overlay" aria-hidden="true" />
+
       {/* Language Switcher */}
-      <div className="fixed top-4 right-4 z-50">
-        <div className="bg-white/10 backdrop-blur-sm rounded-lg p-2 flex items-center space-x-2">
-          <FaGlobe className="text-white text-lg" />
+      <div className="fixed top-6 right-6 md:top-8 md:right-10 z-[60]">
+        <div className="glass-panel rounded-full px-2 py-2 flex items-center gap-1">
+          <FaGlobe className="text-accent text-sm ml-2" />
           <button
             onClick={() => setLanguage('vi')}
-            className={`px-3 py-1 rounded text-sm font-medium transition-colors ${language === 'vi'
-              ? 'bg-purple-600 text-white'
-              : 'text-gray-300 hover:text-white'
+            className={`px-4 py-1.5 rounded-full font-display text-xs font-semibold uppercase tracking-wider transition-all duration-300 ${language === 'vi'
+              ? 'bg-accent/20 text-accent-light border border-accent/30'
+              : 'text-ink-muted hover:text-ink'
               }`}
           >
             VI
           </button>
           <button
             onClick={() => setLanguage('en')}
-            className={`px-3 py-1 rounded text-sm font-medium transition-colors ${language === 'en'
-              ? 'bg-purple-600 text-white'
-              : 'text-gray-300 hover:text-white'
+            className={`px-4 py-1.5 rounded-full font-display text-xs font-semibold uppercase tracking-wider transition-all duration-300 ${language === 'en'
+              ? 'bg-accent/20 text-accent-light border border-accent/30'
+              : 'text-ink-muted hover:text-ink'
               }`}
           >
             EN
@@ -221,493 +348,414 @@ export default function Home() {
       </div>
 
       {/* Hero Section */}
-      <section className="min-h-screen flex items-center justify-center relative overflow-hidden">
-        <div className="absolute inset-0 bg-black/20"></div>
-        <div className="container mx-auto px-4 z-10 text-center">
-          <div className="mb-8">
-            <div className="w-32 h-32 mx-auto mb-6 rounded-full overflow-hidden border-4 border-white/20">
-              <Image
-                src="/avatar.jpg"
-                alt="Lê Hồng Đức"
-                width={128}
-                height={128}
-                className="w-full h-full object-cover"
-                priority
-              />
+      <section className="relative min-h-screen flex items-end pb-20 md:pb-30 pt-32">
+        <div className="mx-auto w-full max-w-[1400px] px-6 md:px-12 lg:px-20">
+          <div className="grid lg:grid-cols-12 gap-12 lg:gap-8 items-end">
+            <div className="lg:col-span-7 animate-fade-up">
+              <p className="section-label mb-6">{t.hero.greeting}</p>
+              <h1 className="font-display text-[clamp(2.75rem,7vw,6.5rem)] font-extrabold leading-[0.95] tracking-tight text-ink mb-8">
+                Lê Hồng{' '}
+                <span className="relative inline-block">
+                  <span className="relative z-10 text-transparent bg-clip-text bg-gradient-to-r from-accent-light via-accent to-signal">
+                    Đức
+                  </span>
+                  <span className="absolute -bottom-1 left-0 w-full h-px bg-gradient-to-r from-accent/60 to-transparent" />
+                </span>
+              </h1>
+              <p className="max-w-xl text-sm md:text-base text-ink-muted leading-relaxed mb-12 font-light tracking-wide">
+                {t.hero.title}
+              </p>
+              <div className="flex flex-wrap gap-4">
+                <a href="#about" className="btn-primary">{t.hero.learnMore}</a>
+                <a href="#contact" className="btn-ghost">{t.hero.contact}</a>
+              </div>
             </div>
-            <h1 className="text-5xl md:text-7xl font-bold text-white mb-4">
-              {t.hero.greeting} <span className="text-purple-400">Lê Hồng Đức</span>
-            </h1>
-            <p className="text-xl md:text-2xl text-gray-300 mb-8">
-              {t.hero.title}
-            </p>
-            <div className="flex justify-center space-x-4">
-              <a href="#about" className="bg-purple-600 hover:bg-purple-700 text-white px-8 py-3 rounded-lg transition-colors">
-                {t.hero.learnMore}
-              </a>
-              <a href="#contact" className="border border-white/30 hover:bg-white/10 text-white px-8 py-3 rounded-lg transition-colors">
-                {t.hero.contact}
-              </a>
+
+            <div className="lg:col-span-5 flex justify-start lg:justify-end animate-fade-in">
+              <div className="relative group">
+                <div className="absolute -inset-4 rounded-sm bg-gradient-to-br from-accent/10 via-transparent to-signal/10 opacity-0 group-hover:opacity-100 transition-opacity duration-700" />
+                <div className="relative w-56 h-72 md:w-64 md:h-80 lg:w-72 lg:h-96 overflow-hidden border border-white/[0.08]">
+                  <Image
+                    src="/avatar.jpg"
+                    alt="Lê Hồng Đức"
+                    width={288}
+                    height={384}
+                    className="w-full h-full object-cover grayscale-[20%] contrast-[1.05] transition-all duration-700 group-hover:grayscale-0 group-hover:scale-[1.03]"
+                    priority
+                  />
+                  <div className="absolute inset-0 bg-gradient-to-t from-canvas/80 via-transparent to-transparent" />
+                </div>
+                <div className="absolute -bottom-3 -left-3 w-full h-full border border-accent/20 -z-10 transition-transform duration-500 group-hover:translate-x-1 group-hover:translate-y-1" />
+              </div>
             </div>
+          </div>
+
+          <div className="mt-24 md:mt-32 flex items-center gap-6">
+            <div className="h-px flex-1 bg-gradient-to-r from-transparent via-white/10 to-transparent" />
+            <span className="font-display text-[10px] uppercase tracking-[0.3em] text-ink-faint">Scroll</span>
+            <div className="h-px flex-1 bg-gradient-to-r from-transparent via-white/10 to-transparent" />
           </div>
         </div>
       </section>
 
       {/* About Section */}
-      <section id="about" className="py-20 bg-white/5 backdrop-blur-sm">
-        <div className="container mx-auto px-4">
-          <h2 className="text-4xl font-bold text-white text-center mb-16">{t.about.title}</h2>
-          <div className="max-w-4xl mx-auto grid md:grid-cols-2 gap-12 items-center">
-            <div>
-              <h3 className="text-2xl font-semibold text-purple-400 mb-4">{t.about.story}</h3>
-              <p className="text-gray-300 text-lg leading-relaxed mb-6">
-                {t.about.story1}
-              </p>
-              <p className="text-gray-300 text-lg leading-relaxed">
-                {t.about.story2}
-              </p>
+      <section id="about" className="py-24 md:py-32 lg:py-40 border-t border-white/[0.04]">
+        <div className="mx-auto w-full max-w-[1400px] px-6 md:px-12 lg:px-20">
+          <div className="reveal mb-16 md:mb-24">
+            <p className="section-label mb-4">01</p>
+            <h2 className="section-title">{t.about.title}</h2>
+          </div>
+
+          <div className="grid lg:grid-cols-12 gap-16 lg:gap-20">
+            <div className="lg:col-span-7 reveal reveal-delay-1">
+              <div className="space-y-6">
+                <p className="text-sm md:text-[15px] text-ink-muted leading-[1.9] font-light">
+                  {t.about.story1}
+                </p>
+                <p className="text-sm md:text-[15px] text-ink-muted leading-[1.9] font-light">
+                  {t.about.story2}
+                </p>
+              </div>
             </div>
-            <div className="space-y-6">
-              <div className="bg-white/10 p-6 rounded-lg">
-                <h4 className="text-xl font-semibold text-white mb-2">{t.about.education}</h4>
-                <p className="text-gray-300">{t.about.educationText}</p>
-              </div>
-              <div className="bg-white/10 p-6 rounded-lg">
-                <h4 className="text-xl font-semibold text-white mb-2">{t.about.experience}</h4>
-                <p className="text-gray-300">{t.about.experienceText}</p>
-              </div>
-              <div className="bg-white/10 p-6 rounded-lg">
-                <h4 className="text-xl font-semibold text-white mb-2">{t.about.location}</h4>
-                <p className="text-gray-300">{t.about.locationText}</p>
-              </div>
+
+            <div className="lg:col-span-4 lg:col-start-9 space-y-6 reveal reveal-delay-2">
+              {[
+                { label: t.about.education, text: t.about.educationText, num: 'A' },
+                { label: t.about.experience, text: t.about.experienceText, num: 'B' },
+                { label: t.about.location, text: t.about.locationText, num: 'C' },
+              ].map((item) => (
+                <div key={item.num} className="glass-panel-hover p-8 group">
+                  <div className="flex items-start justify-between mb-5">
+                    <span className="font-display text-[10px] uppercase tracking-[0.2em] text-accent/60 group-hover:text-accent transition-colors duration-300">
+                      {item.num}
+                    </span>
+                    <div className="w-8 h-px bg-accent/30 mt-2 group-hover:w-12 transition-all duration-500" />
+                  </div>
+                  <h4 className="font-display text-lg font-semibold text-ink mb-3 tracking-tight">{item.label}</h4>
+                  <p className="text-sm text-ink-muted leading-relaxed font-light">{item.text}</p>
+                </div>
+              ))}
             </div>
           </div>
         </div>
       </section>
 
       {/* Experience Section */}
-      <section className="py-20">
-        <div className="container mx-auto px-4">
-          <h2 className="text-4xl font-bold text-white text-center mb-16">{t.experience.title}</h2>
-          <div className="max-w-4xl mx-auto space-y-8">
-            <div className="bg-white/10 p-8 rounded-lg backdrop-blur-sm">
-              <div className="flex justify-between items-start mb-4">
-                <div>
-                  <h3 className="text-2xl font-semibold text-white">{t.experience.javaBackend.title}</h3>
-                  <p className="text-purple-400 text-lg">{t.experience.javaBackend.company}</p>
-                </div>
-                <span className="text-gray-400">{t.experience.javaBackend.period}</span>
+      <section className="py-24 md:py-32 lg:py-40 bg-canvas-elevated/50 border-t border-white/[0.04]">
+        <div className="mx-auto w-full max-w-[1400px] px-6 md:px-12 lg:px-20">
+          <div className="reveal mb-16 md:mb-24 flex flex-col md:flex-row md:items-end md:justify-between gap-6">
+            <div>
+              <p className="section-label mb-4">02</p>
+              <h2 className="section-title">{t.experience.title}</h2>
+            </div>
+            <p className="font-display text-xs uppercase tracking-[0.2em] text-ink-faint max-w-xs">
+              {language === 'vi' ? '4 vị trí · 2019 — nay' : '4 roles · 2019 — present'}
+            </p>
+          </div>
+
+          <div className="grid lg:grid-cols-8 gap-6 md:gap-8">
+            {experienceItems.map((item, index) => {
+              const exp = t.experience[item.key]
+              return (
+                <article
+                  key={item.key}
+                  className={`reveal reveal-delay-${Math.min(index + 1, 4)} glass-panel-hover p-8 md:p-10 lg:p-12 col-span-full ${item.offset}`}
+                >
+                  <div className="flex flex-col md:flex-row md:items-start md:justify-between gap-4 mb-8">
+                    <div>
+                      <span className="font-display text-[10px] uppercase tracking-[0.25em] text-signal/70 mb-3 block">
+                        {String(index + 1).padStart(2, '0')}
+                      </span>
+                      <h3 className="font-display text-xl md:text-2xl font-bold text-ink tracking-tight">{exp.title}</h3>
+                      <p className="font-display text-sm text-accent mt-1 tracking-wide">{exp.company}</p>
+                    </div>
+                    <time className="font-body text-xs text-ink-faint uppercase tracking-wider whitespace-nowrap md:pt-6">
+                      {exp.period}
+                    </time>
+                  </div>
+                  <p className="text-sm text-ink-muted leading-[1.85] font-light mb-8 max-w-2xl">
+                    {exp.description}
+                  </p>
+                  <div className="flex flex-wrap gap-2">
+                    {item.tags.map((tag) => (
+                      <span key={tag} className="tag-chip-accent">{tag}</span>
+                    ))}
+                  </div>
+                </article>
+              )
+            })}
+          </div>
+        </div>
+      </section>
+
+      {/* Skills Section — Bento Grid */}
+      <section className="py-24 md:py-32 lg:py-40 border-t border-white/[0.04]">
+        <div className="mx-auto w-full max-w-[1400px] px-6 md:px-12 lg:px-20">
+          <div className="reveal mb-16 md:mb-24">
+            <p className="section-label mb-4">03</p>
+            <h2 className="section-title">{t.skills.title}</h2>
+          </div>
+
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-12 gap-4 md:gap-5 auto-rows-auto">
+            {/* Backend — large bento cell */}
+            <div className="reveal reveal-delay-1 glass-panel-hover p-8 md:p-10 lg:col-span-5 lg:row-span-2">
+              <div className="flex items-center justify-between mb-8">
+                <h3 className="font-display text-xl md:text-2xl font-bold text-ink tracking-tight">{t.skills.backend}</h3>
+                <span className="font-display text-4xl font-bold text-white/[0.04]">01</span>
               </div>
-              <p className="text-gray-300 mb-4">
-                {t.experience.javaBackend.description}
+              <SkillTags skills={['Java (Spring Boot)', 'NestJS', 'Laravel', 'Python']} />
+              <p className="mt-8 text-xs text-ink-faint leading-relaxed font-light uppercase tracking-wider">
+                {language === 'vi' ? 'Hệ sinh thái server-side & kiến trúc' : 'Server-side ecosystem & architecture'}
               </p>
-              <div className="flex flex-wrap gap-2">
-                <span className="bg-purple-600 px-3 py-1 rounded-full text-sm text-white">Java</span>
-                <span className="bg-purple-600 px-3 py-1 rounded-full text-sm text-white">Spring Framework</span>
-                <span className="bg-purple-600 px-3 py-1 rounded-full text-sm text-white">Unit Testing</span>
-                <span className="bg-purple-600 px-3 py-1 rounded-full text-sm text-white">Enterprise Solutions</span>
+            </div>
+
+            {/* Frontend */}
+            <div className="reveal reveal-delay-2 glass-panel-hover p-8 md:p-10 lg:col-span-4">
+              <div className="flex items-center justify-between mb-8">
+                <h3 className="font-display text-lg md:text-xl font-bold text-ink tracking-tight">{t.skills.frontend}</h3>
+                <span className="font-display text-3xl font-bold text-white/[0.04]">02</span>
+              </div>
+              <SkillTags skills={['ReactJS', 'Vue.js', 'Angular', 'Flutter']} />
+            </div>
+
+            {/* Databases */}
+            <div className="reveal reveal-delay-3 glass-panel-hover p-8 md:p-10 lg:col-span-3">
+              <div className="flex items-center justify-between mb-8">
+                <h3 className="font-display text-lg font-bold text-ink tracking-tight">{t.skills.databases}</h3>
+                <span className="font-display text-3xl font-bold text-white/[0.04]">03</span>
+              </div>
+              <SkillTags skills={['MySQL', 'MongoDB', 'Redis', 'Firebase']} />
+            </div>
+
+            {/* DevOps */}
+            <div className="reveal reveal-delay-1 glass-panel-hover p-8 md:p-10 lg:col-span-7">
+              <div className="flex items-center justify-between mb-8">
+                <h3 className="font-display text-lg md:text-xl font-bold text-ink tracking-tight">{t.skills.devops}</h3>
+                <span className="font-display text-3xl font-bold text-white/[0.04]">04</span>
+              </div>
+              <SkillTags skills={['Docker', 'Git', 'Jira', 'IntelliJ IDEA']} />
+            </div>
+
+            {/* Additional Skills — full width bento row */}
+            <div className="reveal reveal-delay-2 glass-panel p-8 md:p-10 lg:col-span-12 mt-4 md:mt-8">
+              <p className="section-label mb-6">{t.skills.additional}</p>
+              <div className="grid md:grid-cols-2 gap-8 md:gap-12">
+                <div>
+                  <h4 className="font-display text-base font-semibold text-ink mb-5 tracking-tight">{t.skills.aiRealtime}</h4>
+                  <SkillTags skills={['OpenAI', 'Web Speech API', 'Socket.IO', 'Kafka', 'LLM']} />
+                </div>
+                <div>
+                  <h4 className="font-display text-base font-semibold text-ink mb-5 tracking-tight">{t.skills.devopsCloud}</h4>
+                  <SkillTags skills={['Webhook', 'S3 Bucket', 'Liquibase', 'Bitbucket']} />
+                </div>
               </div>
             </div>
 
-            <div className="bg-white/10 p-8 rounded-lg backdrop-blur-sm">
-              <div className="flex justify-between items-start mb-4">
-                <div>
-                  <h3 className="text-2xl font-semibold text-white">{t.experience.fullStack.title}</h3>
-                  <p className="text-purple-400 text-lg">{t.experience.fullStack.company}</p>
-                </div>
-                <span className="text-gray-400">{t.experience.fullStack.period}</span>
-              </div>
-              <p className="text-gray-300 mb-4">
-                {t.experience.fullStack.description}
-              </p>
-              <div className="flex flex-wrap gap-2">
-                <span className="bg-purple-600 px-3 py-1 rounded-full text-sm text-white">Team Leadership</span>
-                <span className="bg-purple-600 px-3 py-1 rounded-full text-sm text-white">System Design</span>
-                <span className="bg-purple-600 px-3 py-1 rounded-full text-sm text-white">Full Stack</span>
-                <span className="bg-purple-600 px-3 py-1 rounded-full text-sm text-white">Project Management</span>
-              </div>
-            </div>
-
-            <div className="bg-white/10 p-8 rounded-lg backdrop-blur-sm">
-              <div className="flex justify-between items-start mb-4">
-                <div>
-                  <h3 className="text-2xl font-semibold text-white">{t.experience.backend.title}</h3>
-                  <p className="text-purple-400 text-lg">{t.experience.backend.company}</p>
-                </div>
-                <span className="text-gray-400">{t.experience.backend.period}</span>
-              </div>
-              <p className="text-gray-300 mb-4">
-                {t.experience.backend.description}
-              </p>
-              <div className="flex flex-wrap gap-2">
-                <span className="bg-purple-600 px-3 py-1 rounded-full text-sm text-white">API Development</span>
-                <span className="bg-purple-600 px-3 py-1 rounded-full text-sm text-white">Real-time Data</span>
-                <span className="bg-purple-600 px-3 py-1 rounded-full text-sm text-white">Social Login</span>
-                <span className="bg-purple-600 px-3 py-1 rounded-full text-sm text-white">Trading Platform</span>
-              </div>
-            </div>
-
-            <div className="bg-white/10 p-8 rounded-lg backdrop-blur-sm">
-              <div className="flex justify-between items-start mb-4">
-                <div>
-                  <h3 className="text-2xl font-semibold text-white">{t.experience.intern.title}</h3>
-                  <p className="text-purple-400 text-lg">{t.experience.intern.company}</p>
-                </div>
-                <span className="text-gray-400">{t.experience.intern.period}</span>
-              </div>
-              <p className="text-gray-300 mb-4">
-                {t.experience.intern.description}
-              </p>
-              <div className="flex flex-wrap gap-2">
-                <span className="bg-purple-600 px-3 py-1 rounded-full text-sm text-white">NodeJS</span>
-                <span className="bg-purple-600 px-3 py-1 rounded-full text-sm text-white">ReactJS</span>
-                <span className="bg-purple-600 px-3 py-1 rounded-full text-sm text-white">E-commerce</span>
+            {/* Certifications */}
+            <div className="reveal reveal-delay-3 lg:col-span-12 mt-4 md:mt-8">
+              <p className="section-label mb-8">{t.skills.certifications}</p>
+              <div className="grid md:grid-cols-2 gap-5">
+                {[
+                  { title: 'Professional Scrum Master I', year: '2024' },
+                  { title: 'Professional Scrum Master II', year: '2024' },
+                ].map((cert) => (
+                  <div key={cert.title} className="glass-panel-hover p-8 md:p-10 flex items-center gap-8 group">
+                    <div className="flex-shrink-0 w-16 h-16 border border-accent/30 flex items-center justify-center transition-all duration-500 group-hover:border-accent group-hover:bg-accent/5">
+                      <span className="font-display text-sm font-bold text-accent tracking-wider">PSM</span>
+                    </div>
+                    <div>
+                      <h4 className="font-display text-lg font-semibold text-ink tracking-tight mb-1">{cert.title}</h4>
+                      <p className="text-xs text-ink-faint uppercase tracking-widest">{cert.year}</p>
+                    </div>
+                  </div>
+                ))}
               </div>
             </div>
           </div>
         </div>
       </section>
 
-      {/* Skills Section */}
-      <section className="py-20 bg-white/5 backdrop-blur-sm">
-        <div className="container mx-auto px-4">
-          <h2 className="text-4xl font-bold text-white text-center mb-16">{t.skills.title}</h2>
-          <div className="max-w-7xl mx-auto grid md:grid-cols-2 lg:grid-cols-4 gap-8">
-            <div className="bg-white/10 p-8 rounded-lg">
-              <h3 className="text-2xl font-semibold text-white mb-6">{t.skills.backend}</h3>
-              <div className="space-y-4">
-                <div>
-                  <div className="flex justify-between mb-2">
-                    <span className="text-gray-300">Java (Spring Boot)</span>
-                    <span className="text-purple-400">95%</span>
-                  </div>
-                  <div className="w-full bg-gray-700 rounded-full h-2">
-                    <div className="bg-purple-600 h-2 rounded-full" style={{ width: '95%' }}></div>
-                  </div>
-                </div>
-                <div>
-                  <div className="flex justify-between mb-2">
-                    <span className="text-gray-300">NestJS</span>
-                    <span className="text-purple-400">85%</span>
-                  </div>
-                  <div className="w-full bg-gray-700 rounded-full h-2">
-                    <div className="bg-purple-600 h-2 rounded-full" style={{ width: '85%' }}></div>
-                  </div>
-                </div>
-                <div>
-                  <div className="flex justify-between mb-2">
-                    <span className="text-gray-300">Laravel</span>
-                    <span className="text-purple-400">80%</span>
-                  </div>
-                  <div className="w-full bg-gray-700 rounded-full h-2">
-                    <div className="bg-purple-600 h-2 rounded-full" style={{ width: '80%' }}></div>
-                  </div>
-                </div>
-                <div>
-                  <div className="flex justify-between mb-2">
-                    <span className="text-gray-300">Python</span>
-                    <span className="text-purple-400">75%</span>
-                  </div>
-                  <div className="w-full bg-gray-700 rounded-full h-2">
-                    <div className="bg-purple-600 h-2 rounded-full" style={{ width: '75%' }}></div>
-                  </div>
-                </div>
-              </div>
-            </div>
-
-            <div className="bg-white/10 p-8 rounded-lg">
-              <h3 className="text-2xl font-semibold text-white mb-6">{t.skills.frontend}</h3>
-              <div className="space-y-4">
-                <div>
-                  <div className="flex justify-between mb-2">
-                    <span className="text-gray-300">ReactJS</span>
-                    <span className="text-purple-400">90%</span>
-                  </div>
-                  <div className="w-full bg-gray-700 rounded-full h-2">
-                    <div className="bg-purple-600 h-2 rounded-full" style={{ width: '90%' }}></div>
-                  </div>
-                </div>
-                <div>
-                  <div className="flex justify-between mb-2">
-                    <span className="text-gray-300">Vue.js</span>
-                    <span className="text-purple-400">85%</span>
-                  </div>
-                  <div className="w-full bg-gray-700 rounded-full h-2">
-                    <div className="bg-purple-600 h-2 rounded-full" style={{ width: '85%' }}></div>
-                  </div>
-                </div>
-                <div>
-                  <div className="flex justify-between mb-2">
-                    <span className="text-gray-300">Angular</span>
-                    <span className="text-purple-400">80%</span>
-                  </div>
-                  <div className="w-full bg-gray-700 rounded-full h-2">
-                    <div className="bg-purple-600 h-2 rounded-full" style={{ width: '80%' }}></div>
-                  </div>
-                </div>
-                <div>
-                  <div className="flex justify-between mb-2">
-                    <span className="text-gray-300">Flutter</span>
-                    <span className="text-purple-400">75%</span>
-                  </div>
-                  <div className="w-full bg-gray-700 rounded-full h-2">
-                    <div className="bg-purple-600 h-2 rounded-full" style={{ width: '75%' }}></div>
-                  </div>
-                </div>
-              </div>
-            </div>
-
-            <div className="bg-white/10 p-8 rounded-lg">
-              <h3 className="text-2xl font-semibold text-white mb-6">{t.skills.databases}</h3>
-              <div className="space-y-4">
-                <div>
-                  <div className="flex justify-between mb-2">
-                    <span className="text-gray-300">MySQL</span>
-                    <span className="text-purple-400">90%</span>
-                  </div>
-                  <div className="w-full bg-gray-700 rounded-full h-2">
-                    <div className="bg-purple-600 h-2 rounded-full" style={{ width: '90%' }}></div>
-                  </div>
-                </div>
-                <div>
-                  <div className="flex justify-between mb-2">
-                    <span className="text-gray-300">MongoDB</span>
-                    <span className="text-purple-400">85%</span>
-                  </div>
-                  <div className="w-full bg-gray-700 rounded-full h-2">
-                    <div className="bg-purple-600 h-2 rounded-full" style={{ width: '85%' }}></div>
-                  </div>
-                </div>
-                <div>
-                  <div className="flex justify-between mb-2">
-                    <span className="text-gray-300">Redis</span>
-                    <span className="text-purple-400">80%</span>
-                  </div>
-                  <div className="w-full bg-gray-700 rounded-full h-2">
-                    <div className="bg-purple-600 h-2 rounded-full" style={{ width: '80%' }}></div>
-                  </div>
-                </div>
-                <div>
-                  <div className="flex justify-between mb-2">
-                    <span className="text-gray-300">Firebase</span>
-                    <span className="text-purple-400">75%</span>
-                  </div>
-                  <div className="w-full bg-gray-700 rounded-full h-2">
-                    <div className="bg-purple-600 h-2 rounded-full" style={{ width: '75%' }}></div>
-                  </div>
-                </div>
-              </div>
-            </div>
-
-            <div className="bg-white/10 p-8 rounded-lg">
-              <h3 className="text-2xl font-semibold text-white mb-6">{t.skills.devops}</h3>
-              <div className="space-y-4">
-                <div>
-                  <div className="flex justify-between mb-2">
-                    <span className="text-gray-300">Docker</span>
-                    <span className="text-purple-400">85%</span>
-                  </div>
-                  <div className="w-full bg-gray-700 rounded-full h-2">
-                    <div className="bg-purple-600 h-2 rounded-full" style={{ width: '85%' }}></div>
-                  </div>
-                </div>
-                <div>
-                  <div className="flex justify-between mb-2">
-                    <span className="text-gray-300">Git</span>
-                    <span className="text-purple-400">90%</span>
-                  </div>
-                  <div className="w-full bg-gray-700 rounded-full h-2">
-                    <div className="bg-purple-600 h-2 rounded-full" style={{ width: '90%' }}></div>
-                  </div>
-                </div>
-                <div>
-                  <div className="flex justify-between mb-2">
-                    <span className="text-gray-300">Jira</span>
-                    <span className="text-purple-400">80%</span>
-                  </div>
-                  <div className="w-full bg-gray-700 rounded-full h-2">
-                    <div className="bg-purple-600 h-2 rounded-full" style={{ width: '80%' }}></div>
-                  </div>
-                </div>
-                <div>
-                  <div className="flex justify-between mb-2">
-                    <span className="text-gray-300">IntelliJ IDEA</span>
-                    <span className="text-purple-400">85%</span>
-                  </div>
-                  <div className="w-full bg-gray-700 rounded-full h-2">
-                    <div className="bg-purple-600 h-2 rounded-full" style={{ width: '85%' }}></div>
-                  </div>
-                </div>
-              </div>
-            </div>
+      {/* Projects Section — Asymmetric Editorial Grid */}
+      <section className="py-24 md:py-32 lg:py-40 bg-canvas-elevated/50 border-t border-white/[0.04]">
+        <div className="mx-auto w-full max-w-[1400px] px-6 md:px-12 lg:px-20">
+          <div className="reveal mb-16 md:mb-24">
+            <p className="section-label mb-4">04</p>
+            <h2 className="section-title">{t.projects.title}</h2>
           </div>
 
-          {/* Additional Skills */}
-          <div className="max-w-6xl mx-auto mt-12">
-            <h3 className="text-3xl font-bold text-white text-center mb-8">{t.skills.additional}</h3>
-            <div className="grid md:grid-cols-2 gap-8">
-              <div className="bg-white/10 p-6 rounded-lg">
-                <h4 className="text-xl font-semibold text-white mb-4">{t.skills.aiRealtime}</h4>
-                <div className="flex flex-wrap gap-2">
-                  <span className="bg-purple-600 px-3 py-1 rounded-full text-sm text-white">OpenAI</span>
-                  <span className="bg-purple-600 px-3 py-1 rounded-full text-sm text-white">Web Speech API</span>
-                  <span className="bg-purple-600 px-3 py-1 rounded-full text-sm text-white">Socket.IO</span>
-                  <span className="bg-purple-600 px-3 py-1 rounded-full text-sm text-white">Kafka</span>
-                  <span className="bg-purple-600 px-3 py-1 rounded-full text-sm text-white">LLM</span>
-                </div>
-              </div>
-              <div className="bg-white/10 p-6 rounded-lg">
-                <h4 className="text-xl font-semibold text-white mb-4">{t.skills.devopsCloud}</h4>
-                <div className="flex flex-wrap gap-2">
-                  <span className="bg-purple-600 px-3 py-1 rounded-full text-sm text-white">Webhook</span>
-                  <span className="bg-purple-600 px-3 py-1 rounded-full text-sm text-white">S3 Bucket</span>
-                  <span className="bg-purple-600 px-3 py-1 rounded-full text-sm text-white">Liquibase</span>
-                  <span className="bg-purple-600 px-3 py-1 rounded-full text-sm text-white">Bitbucket</span>
-                </div>
-              </div>
-            </div>
-          </div>
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 md:gap-6">
+            {projectItems.map((item, index) => {
+              const project = t.projects[item.key]
+              const revealDelay = `reveal-delay-${Math.min((index % 3) + 1, 3)}`
 
-          {/* Certifications */}
-          <div className="max-w-4xl mx-auto mt-12">
-            <h3 className="text-3xl font-bold text-white text-center mb-8">{t.skills.certifications}</h3>
-            <div className="grid md:grid-cols-2 gap-6">
-              <div className="bg-white/10 p-6 rounded-lg text-center">
-                <div className="w-16 h-16 mx-auto mb-4 bg-purple-600 rounded-full flex items-center justify-center">
-                  <span className="text-white text-2xl font-bold">PSM</span>
-                </div>
-                <h4 className="text-xl font-semibold text-white mb-2">Professional Scrum Master I</h4>
-                <p className="text-gray-300">2024</p>
-              </div>
-              <div className="bg-white/10 p-6 rounded-lg text-center">
-                <div className="w-16 h-16 mx-auto mb-4 bg-purple-600 rounded-full flex items-center justify-center">
-                  <span className="text-white text-2xl font-bold">PSM</span>
-                </div>
-                <h4 className="text-xl font-semibold text-white mb-2">Professional Scrum Master II</h4>
-                <p className="text-gray-300">2024</p>
-              </div>
-            </div>
-          </div>
-        </div>
-      </section>
+              if (item.variant === 'split') {
+                return (
+                  <article
+                    key={item.key}
+                    className={`reveal ${revealDelay} glass-panel-hover group overflow-hidden col-span-full ${item.layout}`}
+                  >
+                    <div className="grid md:grid-cols-2">
+                      <div className="relative h-48 md:h-full min-h-[12rem] overflow-hidden">
+                        <div className={`absolute inset-0 bg-gradient-to-bl ${item.gradient} transition-transform duration-700 group-hover:scale-105`} />
+                        <div className="absolute inset-0 flex items-center justify-center">
+                          <span className="font-display text-4xl md:text-5xl font-extrabold text-white/[0.07] tracking-tighter">{item.slug}</span>
+                        </div>
+                      </div>
+                      <div className="p-8 md:p-10">
+                        <span className="tag-chip-accent text-[10px] mb-4 inline-flex">{project.type}</span>
+                        <h3 className="font-display text-xl font-bold text-ink mb-4 tracking-tight group-hover:text-accent-light transition-colors duration-300">
+                          {project.title}
+                        </h3>
+                        <p className="text-sm text-ink-muted leading-[1.85] font-light mb-6">
+                          {project.description}
+                        </p>
+                        <div className="flex flex-wrap gap-2">
+                          {item.tags.map((tag) => (
+                            <span key={tag} className="tag-chip">{tag}</span>
+                          ))}
+                        </div>
+                      </div>
+                    </div>
+                  </article>
+                )
+              }
 
-      {/* Projects Section */}
-      <section className="py-20">
-        <div className="container mx-auto px-4">
-          <h2 className="text-4xl font-bold text-white text-center mb-16">{t.projects.title}</h2>
-          <div className="max-w-6xl mx-auto grid md:grid-cols-2 lg:grid-cols-3 gap-8">
-            <div className="bg-white/10 p-6 rounded-lg backdrop-blur-sm hover:bg-white/20 transition-colors">
-              <div className="w-full h-48 bg-gradient-to-br from-purple-600 to-pink-600 rounded-lg mb-4 flex items-center justify-center">
-                <span className="text-white text-2xl font-bold">Techzai</span>
-              </div>
-              <h3 className="text-xl font-semibold text-white mb-2">{t.projects.techzai.title}</h3>
-              <p className="text-gray-300 mb-4">
-                {t.projects.techzai.description}
-              </p>
-              <div className="flex flex-wrap gap-2 mb-4">
-                <span className="bg-purple-600 px-2 py-1 rounded text-xs text-white">Team Lead</span>
-                <span className="bg-purple-600 px-2 py-1 rounded text-xs text-white">Java</span>
-                <span className="bg-purple-600 px-2 py-1 rounded text-xs text-white">Spring Boot</span>
-              </div>
-              <div className="flex space-x-2">
-                <span className="text-purple-400 text-sm">{t.projects.techzai.type}</span>
-              </div>
-            </div>
+              if (item.variant === 'hero') {
+                return (
+                  <article
+                    key={item.key}
+                    className={`reveal ${revealDelay} glass-panel-hover group overflow-hidden col-span-full ${item.layout}`}
+                  >
+                    <div className="relative h-56 md:h-72 overflow-hidden">
+                      <div className={`absolute inset-0 bg-gradient-to-br ${item.gradient} transition-transform duration-700 group-hover:scale-105`} />
+                      <div className="absolute inset-0 flex items-end p-8 md:p-10">
+                        <span className="font-display text-5xl md:text-6xl font-extrabold text-white/[0.07] tracking-tighter">{item.slug}</span>
+                      </div>
+                      <div className="absolute top-6 right-6 tag-chip-accent text-[10px]">{project.type}</div>
+                    </div>
+                    <div className="p-8 md:p-10">
+                      <h3 className="font-display text-xl md:text-2xl font-bold text-ink mb-4 tracking-tight group-hover:text-accent-light transition-colors duration-300">
+                        {project.title}
+                      </h3>
+                      <p className="text-sm text-ink-muted leading-[1.85] font-light mb-6 max-w-lg">
+                        {project.description}
+                      </p>
+                      <div className="flex flex-wrap gap-2">
+                        {item.tags.map((tag) => (
+                          <span key={tag} className="tag-chip">{tag}</span>
+                        ))}
+                      </div>
+                    </div>
+                  </article>
+                )
+              }
 
-            <div className="bg-white/10 p-6 rounded-lg backdrop-blur-sm hover:bg-white/20 transition-colors">
-              <div className="w-full h-48 bg-gradient-to-br from-blue-600 to-cyan-600 rounded-lg mb-4 flex items-center justify-center">
-                <span className="text-white text-2xl font-bold">Smartchat</span>
-              </div>
-              <h3 className="text-xl font-semibold text-white mb-2">{t.projects.smartchat.title}</h3>
-              <p className="text-gray-300 mb-4">
-                {t.projects.smartchat.description}
-              </p>
-              <div className="flex flex-wrap gap-2 mb-4">
-                <span className="bg-purple-600 px-2 py-1 rounded text-xs text-white">Team Lead</span>
-                <span className="bg-purple-600 px-2 py-1 rounded text-xs text-white">AI</span>
-                <span className="bg-purple-600 px-2 py-1 rounded text-xs text-white">Real-time</span>
-              </div>
-              <div className="flex space-x-2">
-                <span className="text-purple-400 text-sm">{t.projects.smartchat.type}</span>
-              </div>
-            </div>
-
-            <div className="bg-white/10 p-6 rounded-lg backdrop-blur-sm hover:bg-white/20 transition-colors">
-              <div className="w-full h-48 bg-gradient-to-br from-green-600 to-emerald-600 rounded-lg mb-4 flex items-center justify-center">
-                <span className="text-white text-2xl font-bold">Paave.io</span>
-              </div>
-              <h3 className="text-xl font-semibold text-white mb-2">{t.projects.paave.title}</h3>
-              <p className="text-gray-300 mb-4">
-                {t.projects.paave.description}
-              </p>
-              <div className="flex flex-wrap gap-2 mb-4">
-                <span className="bg-purple-600 px-2 py-1 rounded text-xs text-white">Backend</span>
-                <span className="bg-purple-600 px-2 py-1 rounded text-xs text-white">Trading</span>
-                <span className="bg-purple-600 px-2 py-1 rounded text-xs text-white">Real-time</span>
-              </div>
-              <div className="flex space-x-2">
-                <span className="text-purple-400 text-sm">{t.projects.paave.type}</span>
-              </div>
-            </div>
+              return (
+                <article
+                  key={item.key}
+                  className={`reveal ${revealDelay} glass-panel-hover group overflow-hidden col-span-full ${item.layout}`}
+                >
+                  <div className="relative h-40 md:h-48 overflow-hidden">
+                    <div className={`absolute inset-0 bg-gradient-to-tr ${item.gradient} transition-transform duration-700 group-hover:scale-105`} />
+                    <div className="absolute inset-0 flex items-end p-8">
+                      <span className="font-display text-4xl font-extrabold text-white/[0.07] tracking-tighter">{item.slug}</span>
+                    </div>
+                  </div>
+                  <div className="p-8 md:p-10">
+                    <span className="tag-chip-accent text-[10px] mb-4 inline-flex">{project.type}</span>
+                    <h3 className="font-display text-xl font-bold text-ink mb-4 tracking-tight group-hover:text-signal transition-colors duration-300">
+                      {project.title}
+                    </h3>
+                    <p className="text-sm text-ink-muted leading-[1.85] font-light mb-6">
+                      {project.description}
+                    </p>
+                    <div className="flex flex-wrap gap-2">
+                      {item.tags.map((tag) => (
+                        <span key={tag} className="tag-chip">{tag}</span>
+                      ))}
+                    </div>
+                  </div>
+                </article>
+              )
+            })}
           </div>
         </div>
       </section>
 
       {/* Contact Section */}
-      <section id="contact" className="py-20 bg-white/5 backdrop-blur-sm">
-        <div className="container mx-auto px-4">
-          <h2 className="text-4xl font-bold text-white text-center mb-16">{t.contact.title}</h2>
-          <div className="max-w-4xl mx-auto">
-            <div className="grid md:grid-cols-2 gap-12">
-              <div>
-                <h3 className="text-2xl font-semibold text-white mb-6">{t.contact.subtitle}</h3>
-                <p className="text-gray-300 text-lg mb-8">
-                  {t.contact.description}
-                </p>
-                <div className="space-y-4">
-                  <div className="flex items-center space-x-4">
-                    <FaPhone className="text-purple-400 text-xl" />
-                    <span className="text-gray-300">+84 865 957 009</span>
-                  </div>
-                  <div className="flex items-center space-x-4">
-                    <FaEnvelope className="text-purple-400 text-xl" />
-                    <span className="text-gray-300">lehongduc225@gmail.com</span>
-                  </div>
-                  <div className="flex items-center space-x-4">
-                    <FaLinkedin className="text-purple-400 text-xl" />
-                    <span className="text-gray-300">linkedin.com/in/duclehong</span>
-                  </div>
-                  <div className="flex items-center space-x-4">
-                    <FaMapMarkerAlt className="text-purple-400 text-xl" />
-                    <span className="text-gray-300">Đà Nẵng, Việt Nam</span>
-                  </div>
-                </div>
-              </div>
-              <div className="bg-white/10 p-8 rounded-lg">
-                <div className="space-y-6">
-                  <div>
-                    <label className="block text-white mb-2">{t.contact.name}</label>
-                    <div className="w-full px-4 py-3 bg-white/10 border border-white/20 rounded-lg text-white">
-                      Lê Hồng Đức
+      <section id="contact" className="py-24 md:py-32 lg:py-40 border-t border-white/[0.04]">
+        <div className="mx-auto w-full max-w-[1400px] px-6 md:px-12 lg:px-20">
+          <div className="reveal mb-16 md:mb-24">
+            <p className="section-label mb-4">05</p>
+            <h2 className="section-title">{t.contact.title}</h2>
+          </div>
+
+          <div className="grid lg:grid-cols-12 gap-16 lg:gap-20">
+            <div className="lg:col-span-5 reveal reveal-delay-1">
+              <h3 className="font-display text-2xl md:text-3xl font-bold text-ink mb-6 tracking-tight">
+                {t.contact.subtitle}
+              </h3>
+              <p className="text-sm text-ink-muted leading-[1.9] font-light mb-12 max-w-md">
+                {t.contact.description}
+              </p>
+              <div className="space-y-5">
+                {[
+                  { icon: FaPhone, text: '+84 865 957 009' },
+                  { icon: FaEnvelope, text: 'lehongduc225@gmail.com' },
+                  { icon: FaLinkedin, text: 'linkedin.com/in/duclehong' },
+                  { icon: FaMapMarkerAlt, text: t.about.locationText },
+                ].map(({ icon: Icon, text }) => (
+                  <div key={text} className="flex items-center gap-5 group cursor-default">
+                    <div className="w-10 h-10 border border-white/[0.06] flex items-center justify-center transition-all duration-300 group-hover:border-accent/30 group-hover:bg-accent/5">
+                      <Icon className="text-accent/70 text-sm group-hover:text-accent transition-colors duration-300" />
                     </div>
-                  </div>
-                  <div>
-                    <label className="block text-white mb-2">{t.contact.email}</label>
-                    <div className="w-full px-4 py-3 bg-white/10 border border-white/20 rounded-lg text-white">
-                      lehongduc225@gmail.com
-                    </div>
-                  </div>
-                  <div>
-                    <label className="block text-white mb-2">{t.contact.message}</label>
-                    <div className="w-full px-4 py-3 bg-white/10 border border-white/20 rounded-lg text-white min-h-[100px] flex items-center">
-                      Software Developer | Technical Team Lead | System Optimization Specialist
-                    </div>
-                  </div>
-                  <div className="text-center">
-                    <span className="text-purple-400 text-sm">
-                      {language === 'vi' ? 'Thông tin liên hệ chỉ để hiển thị' : 'Contact information for display only'}
+                    <span className="text-sm text-ink-muted group-hover:text-ink transition-colors duration-300 font-light tracking-wide">
+                      {text}
                     </span>
                   </div>
+                ))}
+              </div>
+            </div>
+
+            <div className="lg:col-span-6 lg:col-start-7 reveal reveal-delay-2">
+              <div className="glass-panel p-8 md:p-12">
+                <div className="space-y-8">
+                  <div>
+                    <label htmlFor="contact-name" className="block section-label mb-3">{t.contact.name}</label>
+                    <input
+                      id="contact-name"
+                      type="text"
+                      readOnly
+                      placeholder={t.contact.namePlaceholder}
+                      defaultValue="Lê Hồng Đức"
+                      className="w-full px-5 py-4 border border-white/[0.06] bg-white/[0.02] text-sm text-ink font-light tracking-wide placeholder:text-ink-faint focus:outline-none focus:border-accent/30 transition-colors duration-300"
+                    />
+                  </div>
+                  <div>
+                    <label htmlFor="contact-email" className="block section-label mb-3">{t.contact.email}</label>
+                    <input
+                      id="contact-email"
+                      type="email"
+                      readOnly
+                      placeholder={t.contact.emailPlaceholder}
+                      defaultValue="lehongduc225@gmail.com"
+                      className="w-full px-5 py-4 border border-white/[0.06] bg-white/[0.02] text-sm text-ink font-light tracking-wide placeholder:text-ink-faint focus:outline-none focus:border-accent/30 transition-colors duration-300"
+                    />
+                  </div>
+                  <div>
+                    <label htmlFor="contact-message" className="block section-label mb-3">{t.contact.message}</label>
+                    <textarea
+                      id="contact-message"
+                      readOnly
+                      value={t.hero.title}
+                      placeholder={t.contact.messagePlaceholder}
+                      rows={4}
+                      className="w-full px-5 py-4 border border-white/[0.06] bg-white/[0.02] text-sm text-ink-muted font-light leading-relaxed placeholder:text-ink-faint resize-none focus:outline-none focus:border-accent/30 transition-colors duration-300"
+                    />
+                  </div>
+                  <button type="button" className="btn-primary w-full cursor-default" aria-disabled="true">
+                    {t.contact.sendButton}
+                  </button>
                 </div>
               </div>
             </div>
@@ -716,11 +764,22 @@ export default function Home() {
       </section>
 
       {/* Footer */}
-      <footer className="py-8 border-t border-white/10">
-        <div className="container mx-auto px-4 text-center">
-          <p className="text-gray-400">
+      <footer className="py-12 md:py-16 border-t border-white/[0.04]">
+        <div className="mx-auto w-full max-w-[1400px] px-6 md:px-12 lg:px-20 flex flex-col md:flex-row items-center justify-between gap-4">
+          <p className="text-xs text-ink-faint tracking-wide font-light">
             {t.footer.copyright}
           </p>
+          <div className="flex items-center gap-6">
+            <a href="https://github.com" className="text-ink-faint hover:text-accent transition-colors duration-300" aria-label="GitHub">
+              <FaGithub className="text-lg" />
+            </a>
+            <a href="https://linkedin.com/in/duclehong" className="text-ink-faint hover:text-accent transition-colors duration-300" aria-label="LinkedIn">
+              <FaLinkedin className="text-lg" />
+            </a>
+            <a href="mailto:lehongduc225@gmail.com" className="text-ink-faint hover:text-accent transition-colors duration-300" aria-label="Email">
+              <FaEnvelope className="text-lg" />
+            </a>
+          </div>
         </div>
       </footer>
     </main>
