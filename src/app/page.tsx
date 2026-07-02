@@ -250,6 +250,11 @@ export default function Home() {
   const [language, setLanguage] = useState('vi')
   const t = translations[language as keyof typeof translations]
   const mainRef = useScrollReveal()
+  const [contactName, setContactName] = useState('')
+  const [contactEmail, setContactEmail] = useState('')
+  const [contactMessage, setContactMessage] = useState('')
+  const [sending, setSending] = useState(false)
+  const [sendStatus, setSendStatus] = useState<string | null>(null)
 
   const experienceItems = [
     {
@@ -719,16 +724,50 @@ export default function Home() {
 
             <div className="lg:col-span-6 lg:col-start-7 reveal reveal-delay-2">
               <div className="glass-panel p-8 md:p-12">
-                <div className="space-y-8">
+                <form
+                  className="space-y-8"
+                  onSubmit={async (e) => {
+                    e.preventDefault()
+                    setSending(true)
+                    setSendStatus(null)
+                    try {
+                      const res = await fetch('/api/contact', {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify({
+                          name: contactName,
+                          email: contactEmail,
+                          message: contactMessage,
+                          language,
+                          timestamp: new Date().toISOString(),
+                        }),
+                      })
+
+                      if (res.ok) {
+                        setSendStatus('SENT')
+                        setContactName('')
+                        setContactEmail('')
+                        setContactMessage('')
+                      } else {
+                        setSendStatus('ERROR')
+                      }
+                    } catch (err) {
+                      setSendStatus('ERROR')
+                    } finally {
+                      setSending(false)
+                    }
+                  }}
+                >
                   <div>
                     <label htmlFor="contact-name" className="block section-label mb-3">{t.contact.name}</label>
                     <input
                       id="contact-name"
                       type="text"
-                      readOnly
                       placeholder={t.contact.namePlaceholder}
-                      defaultValue="Lê Hồng Đức"
+                      value={contactName}
+                      onChange={(e) => setContactName(e.target.value)}
                       className="w-full px-5 py-4 border border-white/[0.06] bg-white/[0.02] text-sm text-ink font-light tracking-wide placeholder:text-ink-faint focus:outline-none focus:border-accent/30 transition-colors duration-300"
+                      required
                     />
                   </div>
                   <div>
@@ -736,27 +775,38 @@ export default function Home() {
                     <input
                       id="contact-email"
                       type="email"
-                      readOnly
                       placeholder={t.contact.emailPlaceholder}
-                      defaultValue="lehongduc225@gmail.com"
+                      value={contactEmail}
+                      onChange={(e) => setContactEmail(e.target.value)}
                       className="w-full px-5 py-4 border border-white/[0.06] bg-white/[0.02] text-sm text-ink font-light tracking-wide placeholder:text-ink-faint focus:outline-none focus:border-accent/30 transition-colors duration-300"
+                      required
                     />
                   </div>
                   <div>
                     <label htmlFor="contact-message" className="block section-label mb-3">{t.contact.message}</label>
                     <textarea
                       id="contact-message"
-                      readOnly
-                      value={t.hero.title}
                       placeholder={t.contact.messagePlaceholder}
                       rows={4}
+                      value={contactMessage}
+                      onChange={(e) => setContactMessage(e.target.value)}
                       className="w-full px-5 py-4 border border-white/[0.06] bg-white/[0.02] text-sm text-ink-muted font-light leading-relaxed placeholder:text-ink-faint resize-none focus:outline-none focus:border-accent/30 transition-colors duration-300"
+                      required
                     />
                   </div>
-                  <button type="button" className="btn-primary w-full cursor-default" aria-disabled="true">
-                    {t.contact.sendButton}
-                  </button>
-                </div>
+                  <div>
+                    <button type="submit" className="btn-primary w-full" disabled={sending}>
+                      {sending ? 'Sending...' : t.contact.sendButton}
+                    </button>
+                  </div>
+
+                  {sendStatus === 'SENT' && (
+                    <p className="text-sm text-green-400">Message sent. Thank you!</p>
+                  )}
+                  {sendStatus === 'ERROR' && (
+                    <p className="text-sm text-rose-400">Failed to send. Try again later.</p>
+                  )}
+                </form>
               </div>
             </div>
           </div>
