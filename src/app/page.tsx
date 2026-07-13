@@ -706,7 +706,7 @@ export default function Home() {
               <div className="space-y-5">
                 {[
                   { icon: FaPhone, text: '+84 865 957 009' },
-                  { icon: FaEnvelope, text: 'lehongduc225@gmail.com' },
+                  { icon: FaEnvelope, text: 'duclh.tech@gmail.com' },
                   { icon: FaLinkedin, text: 'linkedin.com/in/duclehong' },
                   { icon: FaMapMarkerAlt, text: t.about.locationText },
                 ].map(({ icon: Icon, text }) => (
@@ -826,7 +826,7 @@ export default function Home() {
             <a href="https://linkedin.com/in/duclehong" className="text-ink-faint hover:text-accent transition-colors duration-300" aria-label="LinkedIn">
               <FaLinkedin className="text-lg" />
             </a>
-            <a href="mailto:lehongduc225@gmail.com" className="text-ink-faint hover:text-accent transition-colors duration-300" aria-label="Email">
+            <a href="mailto:duclh.tech@gmail.com" className="text-ink-faint hover:text-accent transition-colors duration-300" aria-label="Email">
               <FaEnvelope className="text-lg" />
             </a>
           </div>
