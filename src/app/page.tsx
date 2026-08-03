@@ -64,15 +64,10 @@ const translations = {
     },
     projects: {
       title: "Dự án nổi bật",
-      toppan: {
-        title: "TOPPAN Enterprise System",
-        description: "Hệ thống quản lý và vận hành quy mô lớn cho tập đoàn TOPPAN Nhật Bản, tập trung vào việc chuẩn hóa quy trình dữ liệu phức tạp và nâng cao tính bảo mật.",
+      enterpriseGlobal: {
+        title: "Enterprise Global Systems",
+        description: "Hệ thống quản lý, vận hành và tích hợp dữ liệu quy mô lớn cho các tập đoàn đối tác quốc tế. Tập trung vào xử lý luồng dữ liệu phức tạp, chuẩn hóa quy trình doanh nghiệp và xây dựng các cổng kết nối dữ liệu an toàn với tiêu chuẩn bảo mật khắt khe.",
         type: "International Enterprise Project"
-      },
-      kobelco: {
-        title: "KOBELCO IBM Integration",
-        description: "Dự án tích hợp hệ thống quy mô lớn phối hợp cùng KOBELCO và IBM, xây dựng các cổng kết nối dữ liệu an toàn, xử lý nghiệp vụ doanh nghiệp đa tầng.",
-        type: "Enterprise Integration"
       },
       techzai: {
         title: "Techzai - Internal Systems",
@@ -165,15 +160,10 @@ const translations = {
     },
     projects: {
       title: "Featured Projects",
-      toppan: {
-        title: "TOPPAN Enterprise System",
-        description: "Large-scale management and operational infrastructure engineered for TOPPAN Japan, focusing on complex data pipeline standardization and rigorous security standards.",
+      enterpriseGlobal: {
+        title: "Enterprise Global Systems",
+        description: "Large-scale management, operation, and data integration platforms engineered for global corporate clients. Focused on complex data pipeline processing, business workflow standardization, and constructing high-security data gateways.",
         type: "International Enterprise Project"
-      },
-      kobelco: {
-        title: "KOBELCO IBM Integration",
-        description: "A major multi-party integration initiative in collaboration with KOBELCO and IBM, delivering highly secure data gateways and multi-tier business logic processing.",
-        type: "Enterprise Integration"
       },
       techzai: {
         title: "Techzai - Internal Systems",
