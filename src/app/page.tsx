@@ -271,20 +271,12 @@ export default function Home() {
 
   const projectItems = [
     {
-      key: 'toppan',
-      slug: 'TOPPAN',
+      key: 'enterpriseGlobal',
+      slug: 'EnterpriseGlobal',
       tags: ['Java', 'Spring Framework', 'Enterprise', 'Legacy Code'],
       layout: 'lg:col-span-7',
       gradient: 'from-accent/25 via-canvas-muted to-white/[0.03]',
       variant: 'hero' as const,
-    },
-    {
-      key: 'kobelco',
-      slug: 'KOBELCO',
-      tags: ['Enterprise Integration', 'IBM', 'Java', 'Spring'],
-      layout: 'lg:col-span-6 lg:col-start-1',
-      gradient: 'from-white/[0.06] via-canvas-muted to-accent/15',
-      variant: 'compact' as const,
     },
     {
       key: 'techzai',
