@@ -1,0 +1,1175 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>3D Low-Poly Blueprint Gundam CAD</title>
+    
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:ital,wght@0,300;0,400;0,600;0,800;1,400&family=Caveat:wght@600;700&display=swap" rel="stylesheet">
+    <!-- Font Awesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <style>
+        body, html {
+            margin: 0;
+            padding: 0;
+            width: 100%;
+            height: 100%;
+            overflow: hidden;
+            font-family: 'JetBrains Mono', monospace;
+            background-color: #0b192e;
+            color: #7dd3fc;
+            user-select: none;
+        }
+
+        /* Technical Blueprint Grid Overlay Pattern */
+        .blueprint-bg {
+            background-color: #0b192e;
+            background-image: 
+                linear-gradient(rgba(56, 189, 248, 0.12) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(56, 189, 248, 0.12) 1px, transparent 1px),
+                linear-gradient(rgba(56, 189, 248, 0.04) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(56, 189, 248, 0.04) 1px, transparent 1px);
+            background-size: 100px 100px, 100px 100px, 20px 20px, 20px 20px;
+            background-position: -1px -1px, -1px -1px, -1px -1px, -1px -1px;
+            transition: background-color 0.4s ease;
+        }
+
+        /* Glassmorphism HUD Panels */
+        .hud-panel {
+            background: rgba(11, 25, 46, 0.82);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border: 1px solid rgba(56, 189, 248, 0.3);
+            box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.45);
+            transition: all 0.3s ease;
+        }
+
+        /* Dynamic Vertex Label Overlay */
+        .vertex-label {
+            position: absolute;
+            font-size: 10px;
+            font-weight: 700;
+            pointer-events: none;
+            transform: translate(-50%, -50%);
+            white-space: nowrap;
+            transition: opacity 0.2s ease;
+            text-shadow: 0 0 4px rgba(0, 0, 0, 0.9);
+        }
+
+        /* Manga Speech Callout Box Style */
+        .manga-speech-bubble {
+            font-family: 'Caveat', cursive, 'JetBrains Mono', monospace;
+            background: rgba(11, 25, 46, 0.9);
+            border: 2px solid rgba(56, 189, 248, 0.8);
+            box-shadow: 6px 6px 0px rgba(56, 189, 248, 0.25);
+            position: relative;
+            transform-origin: bottom left;
+        }
+
+        .manga-speech-bubble::after {
+            content: '';
+            position: absolute;
+            bottom: -14px;
+            left: 24px;
+            border-width: 14px 12px 0 0;
+            border-style: solid;
+            border-color: rgba(56, 189, 248, 0.8) transparent transparent transparent;
+            display: block;
+            width: 0;
+        }
+
+        /* Range Slider Styling */
+        input[type=range] {
+            -webkit-appearance: none;
+            background: transparent;
+        }
+        input[type=range]:focus {
+            outline: none;
+        }
+        input[type=range]::-webkit-slider-runnable-track {
+            width: 100%;
+            height: 4px;
+            cursor: pointer;
+            background: rgba(56, 189, 248, 0.25);
+            border-radius: 2px;
+            border: 1px solid rgba(56, 189, 248, 0.4);
+        }
+        input[type=range]::-webkit-slider-thumb {
+            height: 14px;
+            width: 14px;
+            border-radius: 2px;
+            background: #38bdf8;
+            cursor: pointer;
+            -webkit-appearance: none;
+            margin-top: -5px;
+            box-shadow: 0 0 8px #38bdf8;
+        }
+
+        /* Overlay Canvas */
+        #drafting-canvas {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 10;
+        }
+
+        /* Scrollbar */
+        ::-webkit-scrollbar {
+            width: 5px;
+        }
+        ::-webkit-scrollbar-track {
+            background: rgba(11, 25, 46, 0.6);
+        }
+        ::-webkit-scrollbar-thumb {
+            background: rgba(56, 189, 248, 0.4);
+            border-radius: 3px;
+        }
+    </style>
+
+    <!-- Three.js & OrbitControls Libraries -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
+</head>
+<body class="blueprint-bg w-full h-full relative overflow-hidden select-none">
+
+    <!-- 3D WebGL Canvas Container -->
+    <div id="webgl-container" class="w-full h-full absolute inset-0 z-0"></div>
+
+    <!-- 2D Overlay Canvas for Technical Drafting/Construction Lines -->
+    <canvas id="drafting-canvas"></canvas>
+
+    <!-- Dynamic 3D Vertex Labels Container -->
+    <div id="vertex-labels-container" class="absolute inset-0 pointer-events-none z-20"></div>
+
+    <!-- Top Left Header & Manga Sketch Callout Box -->
+    <div class="absolute top-6 left-6 z-30 pointer-events-auto flex flex-col gap-4 max-w-sm">
+        
+        <!-- Speech Callout Bubble (Sketch Reference replica) -->
+        <div id="speech-bubble-container" class="manga-speech-bubble p-3 rounded-lg border-2 text-cyan-200 transition-all duration-300">
+            <div class="flex justify-between items-center border-b border-cyan-500/30 pb-1 mb-1">
+                <span class="text-[10px] tracking-widest uppercase font-bold text-cyan-400 font-mono">DRAFTING NOTE // ANNOTATION</span>
+                <i class="fa-solid fa-quote-right text-xs text-cyan-400/60"></i>
+            </div>
+            <p id="speech-bubble-text" class="text-lg text-cyan-100 leading-snug tracking-wide font-semibold">
+                Đây - bi à~~...<br>Anh nhìn hơi lâu rồi đấy ♡
+            </p>
+        </div>
+
+        <!-- Project Title Block -->
+        <div class="hud-panel p-3.5 rounded-lg border border-cyan-500/40">
+            <div class="flex items-center space-x-3 mb-1.5">
+                <i class="fa-solid fa-cube text-cyan-400 text-xl animate-pulse"></i>
+                <div>
+                    <h1 class="text-xs font-bold tracking-widest text-cyan-300 uppercase">RX-78-2 GUNDAM CAD</h1>
+                    <p class="text-[10px] text-cyan-500/80 font-mono">TECHNICAL DRAFTING PROJECTION</p>
+                </div>
+            </div>
+            <div class="text-[9px] text-cyan-400/70 border-t border-cyan-500/20 pt-1.5 flex justify-between font-mono">
+                <span>SCALE: 1:60 AXONOMETRIC</span>
+                <span id="live-coords">XYZ: [0.0, 0.0, 0.0]</span>
+            </div>
+        </div>
+    </div>
+
+    <!-- Bottom Right Spec Stamp -->
+    <div class="absolute bottom-6 right-6 z-30 pointer-events-auto hidden md:block">
+        <div class="hud-panel p-4 rounded-none border-2 border-cyan-400/60 w-80 text-cyan-300 font-mono text-xs shadow-2xl">
+            <div class="border-b border-cyan-400/40 pb-1 mb-2 font-bold text-center tracking-widest text-cyan-200">
+                TECHNICAL SPECIFICATION SHEET
+            </div>
+            <div class="grid grid-cols-2 gap-x-2 gap-y-1 text-[10px]">
+                <div class="text-cyan-500">UNIT MODEL:</div>
+                <div class="text-right font-semibold text-cyan-200">RX-78-2 GUNDAM</div>
+                <div class="text-cyan-500">HEIGHT / WEIGHT:</div>
+                <div class="text-right">18.0m / 43.4t</div>
+                <div class="text-cyan-500">PROJECTION:</div>
+                <div class="text-right">3-POINT PERSPECTIVE</div>
+                <div class="text-cyan-500">VANISHING APEX:</div>
+                <div class="text-right">NODE C (Z-AXIS)</div>
+                <div class="text-cyan-500">CHASSIS MESH:</div>
+                <div class="text-right">LOW-POLY VECTOR</div>
+            </div>
+            <div class="mt-2 border-t border-cyan-400/40 pt-1 flex justify-between items-center text-[9px] text-cyan-400/60">
+                <span>PROJECT: EARTH FEDERATION</span>
+                <span>REV 08.4</span>
+            </div>
+        </div>
+    </div>
+
+    <!-- Right Controls HUD -->
+    <div class="absolute top-6 right-6 z-30 pointer-events-auto">
+        <button id="toggle-hud-btn" class="md:hidden hud-panel p-3 rounded text-cyan-300 hover:bg-cyan-900/40 mb-2 float-right">
+            <i class="fa-solid fa-sliders text-lg"></i>
+        </button>
+
+        <div id="hud-controls" class="hud-panel p-4 rounded-lg border border-cyan-500/40 w-80 space-y-3.5 max-h-[88vh] overflow-y-auto">
+            <div class="flex justify-between items-center border-b border-cyan-500/30 pb-2">
+                <span class="font-bold text-xs tracking-wider text-cyan-300 uppercase flex items-center gap-2">
+                    <i class="fa-solid fa-sliders text-cyan-400"></i> DRAFTING HUD CONTROLS
+                </span>
+                <span class="text-[9px] bg-cyan-950 text-cyan-400 px-1.5 py-0.5 rounded border border-cyan-700/50">LIVE</span>
+            </div>
+
+            <!-- Display Modes -->
+            <div>
+                <label class="text-[10px] font-semibold text-cyan-400 block mb-1 uppercase">Render Mode</label>
+                <select id="mode-select" class="w-full bg-slate-900/90 border border-cyan-500/50 rounded px-2 py-1.5 text-xs text-cyan-200 focus:outline-none focus:border-cyan-400 cursor-pointer">
+                    <option value="full">Blueprint Blueprint + Edges</option>
+                    <option value="wireframe">Pure Wireframe Vector</option>
+                    <option value="solid">Shaded Technical Solid</option>
+                    <option value="ghost">Ghost Transparency</option>
+                </select>
+            </div>
+
+            <!-- Color Palette Preset -->
+            <div>
+                <label class="text-[10px] font-semibold text-cyan-400 block mb-1 uppercase">Blueprint Theme</label>
+                <select id="palette-select" class="w-full bg-slate-900/90 border border-cyan-500/50 rounded px-2 py-1.5 text-xs text-cyan-200 focus:outline-none focus:border-cyan-400 cursor-pointer">
+                    <option value="classic">Classic Navy Blueprint</option>
+                    <option value="graphite">Graphite Pencil Sketch</option>
+                    <option value="cyber">Cyberpunk Neon Holo</option>
+                    <option value="inverted">Inverted White Blueprint</option>
+                </select>
+            </div>
+
+            <!-- Explosive View Slider -->
+            <div class="space-y-1">
+                <div class="flex justify-between text-[10px]">
+                    <span class="text-cyan-400">Explode Assembly</span>
+                    <span id="explode-val" class="text-cyan-300 font-mono">0%</span>
+                </div>
+                <input type="range" id="explode-slider" min="0" max="100" value="0" class="w-full">
+            </div>
+
+            <!-- Ray Vector Reach -->
+            <div class="space-y-1">
+                <div class="flex justify-between text-[10px]">
+                    <span class="text-cyan-400">Construction Lines Length</span>
+                    <span id="length-val" class="text-cyan-300 font-mono">1.0x</span>
+                </div>
+                <input type="range" id="length-slider" min="20" max="200" value="100" class="w-full">
+            </div>
+
+            <!-- Motion & Rotation Controls -->
+            <div class="space-y-2 pt-1 border-t border-cyan-500/20">
+                <div class="flex justify-between items-center">
+                    <span class="text-[10px] font-semibold text-cyan-400 uppercase">Turntable Rotation</span>
+                    <label class="relative inline-flex items-center cursor-pointer">
+                        <input type="checkbox" id="rotate-toggle" class="sr-only peer">
+                        <div class="w-7 h-3.5 bg-slate-800 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[1px] after:left-[1px] after:bg-cyan-400 after:border-gray-300 after:border after:rounded-full after:h-3 after:w-3 after:transition-all peer-checked:bg-cyan-900"></div>
+                    </label>
+                </div>
+                <div class="flex justify-between items-center">
+                    <span class="text-[10px] font-semibold text-cyan-400 uppercase">Idle Breathing Pose</span>
+                    <label class="relative inline-flex items-center cursor-pointer">
+                        <input type="checkbox" id="animate-toggle" class="sr-only peer" checked>
+                        <div class="w-7 h-3.5 bg-slate-800 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[1px] after:left-[1px] after:bg-cyan-400 after:border-gray-300 after:border after:rounded-full after:h-3 after:w-3 after:transition-all peer-checked:bg-cyan-900"></div>
+                    </label>
+                </div>
+            </div>
+
+            <!-- Speech Bubble Customizer -->
+            <div class="space-y-1 pt-1 border-t border-cyan-500/20">
+                <label class="text-[10px] font-semibold text-cyan-400 block uppercase">Annotation Callout Text</label>
+                <input type="text" id="speech-input" value="Đây - bi à~~... Anh nhìn hơi lâu rồi đấy ♡" class="w-full bg-slate-900/90 border border-cyan-500/50 rounded px-2 py-1 text-xs text-cyan-200 focus:outline-none focus:border-cyan-400">
+            </div>
+
+            <!-- Checkbox Toggles -->
+            <div class="space-y-1 pt-1 border-t border-cyan-500/20 text-xs">
+                <label class="flex items-center space-x-2 text-cyan-300 cursor-pointer">
+                    <input type="checkbox" id="toggle-vanishing" checked class="rounded accent-cyan-400 bg-slate-900 border-cyan-500">
+                    <span class="text-[10px]">Show Vanishing Lines & Pyramid</span>
+                </label>
+                <label class="flex items-center space-x-2 text-cyan-300 cursor-pointer">
+                    <input type="checkbox" id="toggle-labels" checked class="rounded accent-cyan-400 bg-slate-900 border-cyan-500">
+                    <span class="text-[10px]">Show Dynamic Vertex Labels</span>
+                </label>
+                <label class="flex items-center space-x-2 text-cyan-300 cursor-pointer">
+                    <input type="checkbox" id="toggle-bubble" checked class="rounded accent-cyan-400 bg-slate-900 border-cyan-500">
+                    <span class="text-[10px]">Show Manga Speech Bubble</span>
+                </label>
+                <label class="flex items-center space-x-2 text-cyan-300 cursor-pointer">
+                    <input type="checkbox" id="toggle-grid" checked class="rounded accent-cyan-400 bg-slate-900 border-cyan-500">
+                    <span class="text-[10px]">Show Architectural Ground Grid</span>
+                </label>
+            </div>
+
+            <!-- Reset Button -->
+            <button id="reset-cam-btn" class="w-full py-1.5 bg-cyan-950 hover:bg-cyan-900 text-cyan-300 border border-cyan-500/50 rounded text-xs font-semibold tracking-wider uppercase transition-all duration-200 shadow hover:shadow-cyan-500/20">
+                <i class="fa-solid fa-rotate-left mr-1"></i> Reset Camera Projection
+            </button>
+        </div>
+    </div>
+
+    <!-- Quick Navigation View Angles -->
+    <div class="absolute bottom-6 left-6 z-30 pointer-events-auto">
+        <div class="hud-panel p-1 rounded-lg border border-cyan-500/40 flex space-x-1 text-xs">
+            <button data-view="isometric" class="view-btn active px-3 py-1.5 bg-cyan-500/20 text-cyan-300 rounded border border-cyan-500/40 hover:bg-cyan-500/30 transition">Perspective</button>
+            <button data-view="front" class="view-btn px-3 py-1.5 text-cyan-400/80 rounded hover:bg-cyan-500/20 transition">Front</button>
+            <button data-view="side" class="view-btn px-3 py-1.5 text-cyan-400/80 rounded hover:bg-cyan-500/20 transition">Side</button>
+            <button data-view="top" class="view-btn px-3 py-1.5 text-cyan-400/80 rounded hover:bg-cyan-500/20 transition">Top</button>
+        </div>
+    </div>
+
+    <script>
+        // --- Color Palettes ---
+        const PALETTES = {
+            classic: {
+                bg: '#0b192e',
+                solid: 0x0f2b48,
+                wire: 0x38bdf8,
+                edge: 0x7dd3fc,
+                vanishing: 0x38bdf8,
+                grid: 0x0284c7,
+                text: '#7dd3fc',
+                accent: 0xf43f5e
+            },
+            graphite: {
+                bg: '#e2e8f0',
+                solid: 0xc0ccdc,
+                wire: 0x1e293b,
+                edge: 0x0f172a,
+                vanishing: 0x475569,
+                grid: 0x94a3b8,
+                text: '#0f172a',
+                accent: 0xd97706
+            },
+            cyber: {
+                bg: '#040d1a',
+                solid: 0x07203d,
+                wire: 0x00f0ff,
+                edge: 0xff0055,
+                vanishing: 0x00f0ff,
+                grid: 0x00f0ff,
+                accent: 0xffe600,
+                text: '#00f0ff'
+            },
+            inverted: {
+                bg: '#f8fafc',
+                solid: 0xe0f2fe,
+                wire: 0x0284c7,
+                edge: 0x0369a1,
+                vanishing: 0x0284c7,
+                grid: 0xbae6fd,
+                text: '#0284c7',
+                accent: 0xe11d48
+            }
+        };
+
+        let currentPaletteKey = 'classic';
+        let palette = PALETTES.classic;
+
+        // Global 3D State Variables
+        let scene, camera, renderer, controls;
+        let gundamGroup, gundamParts = {};
+        let vanishingLinesGroup, gridHelper;
+        let canvas2d, ctx;
+        let animationTime = 0;
+        let labeledVertices = [];
+
+        // Application Options State
+        const options = {
+            mode: 'full',
+            explodeAmount: 0.0,
+            lengthMultiplier: 1.0,
+            autoRotate: false,
+            animateBreathing: true,
+            showVanishing: true,
+            showLabels: true,
+            showBubble: true,
+            showGrid: true
+        };
+
+        // --- Low-Poly Procedural RX-78-2 Gundam Generator ---
+        function createGundamModel() {
+            const masterGroup = new THREE.Group();
+            gundamParts = {};
+
+            // Blueprint Solid Material
+            const solidMat = new THREE.MeshPhongMaterial({
+                color: palette.solid,
+                emissive: palette.solid,
+                emissiveIntensity: 0.15,
+                transparent: true,
+                opacity: 0.65,
+                flatShading: true
+            });
+
+            // Blueprint Sharp Line Edge Material
+            const lineMat = new THREE.LineBasicMaterial({
+                color: palette.edge,
+                linewidth: 1.5,
+                transparent: true,
+                opacity: 0.85
+            });
+
+            function makePart(geo, name, parent = masterGroup) {
+                const mesh = new THREE.Mesh(geo, solidMat);
+                const edges = new THREE.EdgesGeometry(geo, 15);
+                const line = new THREE.LineSegments(edges, lineMat);
+                mesh.add(line);
+
+                mesh.castShadow = true;
+                mesh.receiveShadow = true;
+
+                const partGroup = new THREE.Group();
+                partGroup.add(mesh);
+                parent.add(partGroup);
+
+                gundamParts[name] = { group: partGroup, mesh: mesh, line: line, origPos: partGroup.position.clone() };
+                return partGroup;
+            }
+
+            // --- 1. HEAD ASSEMBLY ---
+            const headGroup = new THREE.Group();
+            headGroup.position.set(0, 10.5, 0);
+
+            // Main Helmet Helmet Base
+            const helmetGeo = new THREE.BoxGeometry(1.6, 1.4, 1.6);
+            makePart(helmetGeo, 'head_main', headGroup);
+
+            // Face Mask & Vents
+            const faceGeo = new THREE.BoxGeometry(1.0, 0.8, 0.6);
+            const facePart = makePart(faceGeo, 'head_face', headGroup);
+            facePart.position.set(0, -0.3, 0.6);
+
+            // Red Chin Piece
+            const chinGeo = new THREE.BoxGeometry(0.4, 0.4, 0.4);
+            const chinPart = makePart(chinGeo, 'head_chin', headGroup);
+            chinPart.position.set(0, -0.8, 0.8);
+
+            // Classic RX-78-2 V-Fin Antennae
+            const vFinShape = new THREE.Shape();
+            vFinShape.moveTo(0, 0);
+            vFinShape.lineTo(2.2, 1.2);
+            vFinShape.lineTo(2.0, 1.6);
+            vFinShape.lineTo(0.3, 0.5);
+            vFinShape.lineTo(0, 0);
+
+            const extrudeSettings = { depth: 0.1, bevelEnabled: false };
+            const vFinGeoLeft = new THREE.ExtrudeGeometry(vFinShape, extrudeSettings);
+            const vFinLeft = makePart(vFinGeoLeft, 'vfin_left', headGroup);
+            vFinLeft.position.set(0, 0.3, 0.8);
+
+            // Mirror V-Fin Right
+            const vFinGeoRight = vFinGeoLeft.clone();
+            vFinGeoRight.scale(-1, 1, 1);
+            const vFinRight = makePart(vFinGeoRight, 'vfin_right', headGroup);
+            vFinRight.position.set(0, 0.3, 0.8);
+
+            // Central V-Fin Crest Block
+            const crestGeo = new THREE.BoxGeometry(0.5, 0.6, 0.4);
+            const crestPart = makePart(crestGeo, 'vfin_crest', headGroup);
+            crestPart.position.set(0, 0.3, 0.85);
+
+            masterGroup.add(headGroup);
+            gundamParts['head_assembly'] = { group: headGroup, origPos: headGroup.position.clone() };
+
+
+            // --- 2. TORSO & CHEST ASSEMBLY ---
+            const torsoGroup = new THREE.Group();
+            torsoGroup.position.set(0, 7.5, 0);
+
+            // Upper Chest Armor Block
+            const chestGeo = new THREE.BoxGeometry(3.6, 2.2, 2.4);
+            makePart(chestGeo, 'chest_upper', torsoGroup);
+
+            // Chest Duct Vents (Left & Right)
+            const ventGeo = new THREE.BoxGeometry(1.0, 0.7, 0.3);
+            const ventL = makePart(ventGeo, 'vent_left', torsoGroup);
+            ventL.position.set(1.0, 0.2, 1.2);
+            const ventR = makePart(ventGeo, 'vent_right', torsoGroup);
+            ventR.position.set(-1.0, 0.2, 1.2);
+
+            // Abdomen Mid-section
+            const abGeo = new THREE.BoxGeometry(2.6, 1.8, 2.0);
+            const abPart = makePart(abGeo, 'abdomen', torsoGroup);
+            abPart.position.set(0, -1.8, 0);
+
+            // Collar Piece
+            const collarGeo = new THREE.BoxGeometry(2.0, 0.4, 1.8);
+            const collarPart = makePart(collarGeo, 'collar', torsoGroup);
+            collarPart.position.set(0, 1.2, 0);
+
+            masterGroup.add(torsoGroup);
+            gundamParts['torso_assembly'] = { group: torsoGroup, origPos: torsoGroup.position.clone() };
+
+
+            // --- 3. WAIST & SKIRT ARMOR ---
+            const waistGroup = new THREE.Group();
+            waistGroup.position.set(0, 4.5, 0);
+
+            // Central Waist Block
+            const waistCoreGeo = new THREE.BoxGeometry(2.4, 1.2, 2.0);
+            makePart(waistCoreGeo, 'waist_core', waistGroup);
+
+            // Front Skirt Armor Plates
+            const frontSkirtGeo = new THREE.BoxGeometry(1.1, 1.6, 0.3);
+            const fSkirtL = makePart(frontSkirtGeo, 'skirt_f_l', waistGroup);
+            fSkirtL.position.set(0.65, -0.8, 1.0);
+            fSkirtL.rotation.x = -0.2;
+
+            const fSkirtR = makePart(frontSkirtGeo, 'skirt_f_r', waistGroup);
+            fSkirtR.position.set(-0.65, -0.8, 1.0);
+            fSkirtR.rotation.x = -0.2;
+
+            // Side Skirt Armor Plates
+            const sideSkirtGeo = new THREE.BoxGeometry(0.3, 1.4, 1.6);
+            const sSkirtL = makePart(sideSkirtGeo, 'skirt_s_l', waistGroup);
+            sSkirtL.position.set(1.3, -0.7, 0);
+            sSkirtL.rotation.z = -0.15;
+
+            const sSkirtR = makePart(sideSkirtGeo, 'skirt_s_r', waistGroup);
+            sSkirtR.position.set(-1.3, -0.7, 0);
+            sSkirtR.rotation.z = 0.15;
+
+            masterGroup.add(waistGroup);
+            gundamParts['waist_assembly'] = { group: waistGroup, origPos: waistGroup.position.clone() };
+
+
+            // --- 4. ARMS & SHOULDERS ---
+            // Left Arm
+            const armLGroup = new THREE.Group();
+            armLGroup.position.set(2.8, 8.5, 0);
+
+            const shoulderPadGeo = new THREE.BoxGeometry(2.0, 1.8, 2.2);
+            makePart(shoulderPadGeo, 'shoulder_l', armLGroup);
+
+            const upperArmGeo = new THREE.CylinderGeometry(0.6, 0.6, 2.0, 8);
+            const uArmL = makePart(upperArmGeo, 'uarm_l', armLGroup);
+            uArmL.position.set(0, -1.8, 0);
+
+            const forearmGeo = new THREE.BoxGeometry(1.3, 2.2, 1.3);
+            const fArmL = makePart(forearmGeo, 'farm_l', armLGroup);
+            fArmL.position.set(0, -3.8, 0);
+
+            const handGeo = new THREE.BoxGeometry(0.8, 0.8, 0.8);
+            const handL = makePart(handGeo, 'hand_l', armLGroup);
+            handL.position.set(0, -5.2, 0);
+
+            masterGroup.add(armLGroup);
+            gundamParts['arm_l_assembly'] = { group: armLGroup, origPos: armLGroup.position.clone() };
+
+            // Right Arm
+            const armRGroup = new THREE.Group();
+            armRGroup.position.set(-2.8, 8.5, 0);
+
+            makePart(shoulderPadGeo, 'shoulder_r', armRGroup);
+
+            const uArmR = makePart(upperArmGeo, 'uarm_r', armRGroup);
+            uArmR.position.set(0, -1.8, 0);
+
+            const fArmR = makePart(forearmGeo, 'farm_r', armRGroup);
+            fArmR.position.set(0, -3.8, 0);
+
+            const handR = makePart(handGeo, 'hand_r', armRGroup);
+            handR.position.set(0, -5.2, 0);
+
+            masterGroup.add(armRGroup);
+            gundamParts['arm_r_assembly'] = { group: armRGroup, origPos: armRGroup.position.clone() };
+
+
+            // --- 5. LEGS & FEET ---
+            // Left Leg
+            const legLGroup = new THREE.Group();
+            legLGroup.position.set(1.2, 3.2, 0);
+
+            const thighGeo = new THREE.BoxGeometry(1.4, 3.0, 1.5);
+            makePart(thighGeo, 'thigh_l', legLGroup);
+
+            const kneeCapGeo = new THREE.BoxGeometry(1.1, 1.0, 0.6);
+            const kneeL = makePart(kneeCapGeo, 'knee_l', legLGroup);
+            kneeL.position.set(0, -1.6, 0.8);
+
+            const shinGeo = new THREE.BoxGeometry(1.6, 3.8, 1.8);
+            const shinL = makePart(shinGeo, 'shin_l', legLGroup);
+            shinL.position.set(0, -3.4, 0);
+
+            const footGeo = new THREE.BoxGeometry(1.6, 0.9, 2.8);
+            const footL = makePart(footGeo, 'foot_l', legLGroup);
+            footL.position.set(0, -5.6, 0.4);
+
+            masterGroup.add(legLGroup);
+            gundamParts['leg_l_assembly'] = { group: legLGroup, origPos: legLGroup.position.clone() };
+
+            // Right Leg
+            const legRGroup = new THREE.Group();
+            legRGroup.position.set(-1.2, 3.2, 0);
+
+            makePart(thighGeo, 'thigh_r', legRGroup);
+
+            const kneeR = makePart(kneeCapGeo, 'knee_r', legRGroup);
+            kneeR.position.set(0, -1.6, 0.8);
+
+            const shinR = makePart(shinGeo, 'shin_r', legRGroup);
+            shinR.position.set(0, -3.4, 0);
+
+            const footR = makePart(footGeo, 'foot_r', legRGroup);
+            footR.position.set(0, -5.6, 0.4);
+
+            masterGroup.add(legRGroup);
+            gundamParts['leg_r_assembly'] = { group: legRGroup, origPos: legRGroup.position.clone() };
+
+
+            // --- 6. BACKPACK & BEAM SABERS ---
+            const backpackGroup = new THREE.Group();
+            backpackGroup.position.set(0, 7.8, -1.4);
+
+            const packGeo = new THREE.BoxGeometry(2.4, 2.6, 1.2);
+            makePart(packGeo, 'backpack_main', backpackGroup);
+
+            // Dual Beam Saber Hilts
+            const saberHiltGeo = new THREE.CylinderGeometry(0.2, 0.2, 2.2, 8);
+            const hiltL = makePart(saberHiltGeo, 'saber_hilt_l', backpackGroup);
+            hiltL.position.set(0.8, 1.8, -0.2);
+            hiltL.rotation.x = -0.3;
+            hiltL.rotation.z = 0.2;
+
+            const hiltR = makePart(saberHiltGeo, 'saber_hilt_r', backpackGroup);
+            hiltR.position.set(-0.8, 1.8, -0.2);
+            hiltR.rotation.x = -0.3;
+            hiltR.rotation.z = -0.2;
+
+            masterGroup.add(backpackGroup);
+            gundamParts['backpack_assembly'] = { group: backpackGroup, origPos: backpackGroup.position.clone() };
+
+            return masterGroup;
+        }
+
+        // --- Technical Construction & Vanishing Pyramid Framework ---
+        function buildVanishingPyramid() {
+            vanishingLinesGroup = new THREE.Group();
+
+            // Vanishing Points matching sketch style (Node C top apex, V1 & V2 lateral, Wx, Wy, Wz vectors)
+            const vpC = new THREE.Vector3(0, 24, 0);      // Apex C
+            const vpA = new THREE.Vector3(-12, 18, -10);  // Apex A
+            const vpB = new THREE.Vector3(12, 18, -10);   // Apex B
+            const vpV1 = new THREE.Vector3(-35, 12, -25); // V1
+            const vpV2 = new THREE.Vector3(35, 12, -25);  // V2
+
+            const points = [];
+
+            // Target focal key points on Gundam
+            const focalNodes = [
+                new THREE.Vector3(0, 11.2, 0),    // Head top
+                new THREE.Vector3(2.8, 8.5, 0),   // Left Shoulder
+                new THREE.Vector3(-2.8, 8.5, 0),  // Right Shoulder
+                new THREE.Vector3(1.2, -2.4, 0.8),// Left Foot
+                new THREE.Vector3(-1.2, -2.4, 0.8),// Right Foot
+                new THREE.Vector3(0, 7.5, 1.2),   // Chest center
+            ];
+
+            // Build perspective lines to Apex C (Pyramid head cone)
+            focalNodes.forEach(fn => {
+                points.push(fn.x, fn.y, fn.z);
+                points.push(vpC.x, vpC.y, vpC.z);
+
+                points.push(fn.x, fn.y, fn.z);
+                points.push(vpA.x, vpA.y, vpA.z);
+
+                points.push(fn.x, fn.y, fn.z);
+                points.push(vpB.x, vpB.y, vpB.z);
+
+                points.push(fn.x, fn.y, fn.z);
+                points.push(vpV1.x, vpV1.y, vpV1.z);
+
+                points.push(fn.x, fn.y, fn.z);
+                points.push(vpV2.x, vpV2.y, vpV2.z);
+            });
+
+            // Add Coordinate Axes Triad (Wx, Wy, Wz) near bottom left knee like sketch
+            const axisOrigin = new THREE.Vector3(-6, 2, 2);
+            const axisWx = new THREE.Vector3(-9, 4, 2);
+            const axisWy = new THREE.Vector3(-9, 0, 4);
+            const axisWz = new THREE.Vector3(-6, 6, 2);
+
+            points.push(axisOrigin.x, axisOrigin.y, axisOrigin.z, axisWx.x, axisWx.y, axisWx.z);
+            points.push(axisOrigin.x, axisOrigin.y, axisOrigin.z, axisWy.x, axisWy.y, axisWy.z);
+            points.push(axisOrigin.x, axisOrigin.y, axisOrigin.z, axisWz.x, axisWz.y, axisWz.z);
+
+            const vanGeo = new THREE.BufferGeometry();
+            vanGeo.setAttribute('position', new THREE.Float32BufferAttribute(points, 3));
+
+            const vanMat = new THREE.LineDashedMaterial({
+                color: palette.vanishing,
+                dashSize: 0.4,
+                gapSize: 0.3,
+                transparent: true,
+                opacity: 0.45
+            });
+
+            const vanLines = new THREE.LineSegments(vanGeo, vanMat);
+            vanLines.computeLineDistances();
+            vanishingLinesGroup.add(vanLines);
+
+            scene.add(vanishingLinesGroup);
+        }
+
+        // --- Dynamic Vertex Labels (Matching Sketch Annotation Nodes) ---
+        function initLabeledVertices() {
+            labeledVertices = [
+                { id: 'C', name: 'APEX PERSPECTIVE C', pos: new THREE.Vector3(0, 24, 0), type: 'static' },
+                { id: 'A', name: 'TOP VECTOR A', pos: new THREE.Vector3(-12, 18, -10), type: 'static' },
+                { id: 'B', name: 'SABER AXIS B', pos: new THREE.Vector3(12, 18, -10), type: 'static' },
+                { id: 'Wx', name: 'AXIS Wx', pos: new THREE.Vector3(-9, 4, 2), type: 'static' },
+                { id: 'Wy', name: 'AXIS Wy', pos: new THREE.Vector3(-9, 0, 4), type: 'static' },
+                { id: 'Wz', name: 'AXIS Wz', pos: new THREE.Vector3(-6, 6, 2), type: 'static' },
+                { id: 'V1', name: 'VANISHING V1', pos: new THREE.Vector3(-35, 12, -25), type: 'static' },
+                { id: 'V2', name: 'VANISHING V2', pos: new THREE.Vector3(35, 12, -25), type: 'static' },
+                { id: 'P1', name: 'SHOULDER JOINT P1', pos: new THREE.Vector3(3.8, 9.2, 0), type: 'gundam' },
+                { id: 'P2', name: 'ELBOW NODE P2', pos: new THREE.Vector3(3.8, 5.0, 0), type: 'gundam' },
+                { id: 'P3', name: 'WRIST P3', pos: new THREE.Vector3(3.8, 3.2, 0), type: 'gundam' },
+                { id: 'P4', name: 'HAND FIST P4', pos: new THREE.Vector3(3.8, 2.4, 0), type: 'gundam' },
+                { id: 'T1', name: 'CHEST ARMOR T1', pos: new THREE.Vector3(1.8, 8.6, 1.2), type: 'gundam' },
+                { id: 'T2', name: 'WAIST SKIRT T2', pos: new THREE.Vector3(1.3, 3.8, 1.0), type: 'gundam' },
+                { id: 'Vx', name: 'VENTRAL VECTOR Vx', pos: new THREE.Vector3(0, 7.5, 1.4), type: 'gundam' }
+            ];
+
+            const container = document.getElementById('vertex-labels-container');
+            container.innerHTML = '';
+
+            labeledVertices.forEach(v => {
+                const el = document.createElement('div');
+                el.className = 'vertex-label font-mono flex items-center gap-1 bg-slate-950/80 px-1.5 py-0.5 rounded border border-cyan-400/40 text-cyan-300';
+                el.id = `label-${v.id}`;
+                el.innerHTML = `<span class="w-1.5 h-1.5 rounded-full bg-cyan-400"></span><span>${v.id}</span>`;
+                container.appendChild(el);
+                v.element = el;
+            });
+        }
+
+        function updateScreenProjections() {
+            ctx.clearRect(0, 0, canvas2d.width, canvas2d.height);
+
+            if (!options.showLabels) {
+                labeledVertices.forEach(v => { if (v.element) v.element.style.opacity = '0'; });
+                return;
+            }
+
+            const tempV = new THREE.Vector3();
+
+            labeledVertices.forEach(v => {
+                if (v.type === 'gundam') {
+                    tempV.copy(v.pos).applyMatrix4(gundamGroup.matrixWorld);
+                } else {
+                    tempV.copy(v.pos);
+                }
+
+                tempV.project(camera);
+
+                const x = (tempV.x * 0.5 + 0.5) * window.innerWidth;
+                const y = (-(tempV.y * 0.5) + 0.5) * window.innerHeight;
+
+                if (tempV.z < 1.0) {
+                    v.element.style.left = `${x}px`;
+                    v.element.style.top = `${y}px`;
+                    v.element.style.opacity = '1';
+
+                    if (options.showVanishing && (v.id === 'P1' || v.id === 'T1' || v.id === 'Vx')) {
+                        drawDraftingCallout(x, y, v.name);
+                    }
+                } else {
+                    v.element.style.opacity = '0';
+                }
+            });
+
+            if (options.showVanishing) {
+                drawTechnicalCanvasOverlay();
+            }
+        }
+
+        function drawDraftingCallout(x, y, text) {
+            ctx.save();
+            ctx.strokeStyle = palette.text;
+            ctx.fillStyle = palette.text;
+            ctx.lineWidth = 0.8;
+            ctx.setLineDash([2, 4]);
+
+            ctx.beginPath();
+            ctx.arc(x, y, 10, 0, Math.PI * 2);
+            ctx.stroke();
+
+            ctx.beginPath();
+            ctx.moveTo(x + 7, y - 7);
+            ctx.lineTo(x + 30, y - 20);
+            ctx.lineTo(x + 75, y - 20);
+            ctx.stroke();
+
+            ctx.setLineDash([]);
+            ctx.font = '9px JetBrains Mono';
+            ctx.fillText(text, x + 33, y - 23);
+
+            ctx.restore();
+        }
+
+        function drawTechnicalCanvasOverlay() {
+            ctx.save();
+            ctx.strokeStyle = palette.text;
+            ctx.globalAlpha = 0.15;
+            ctx.lineWidth = 1;
+
+            const w = canvas2d.width;
+            const h = canvas2d.height;
+            const cx = w / 2;
+            const cy = h / 2;
+
+            ctx.beginPath();
+            ctx.moveTo(cx - 20, cy); ctx.lineTo(cx + 20, cy);
+            ctx.moveTo(cx, cy - 20); ctx.lineTo(cx, cy + 20);
+            ctx.stroke();
+
+            const m = 20, l = 15;
+            ctx.beginPath();
+            ctx.moveTo(m, m + l); ctx.lineTo(m, m); ctx.lineTo(m + l, m);
+            ctx.moveTo(w - m - l, m); ctx.lineTo(w - m, m); ctx.lineTo(w - m, m + l);
+            ctx.moveTo(m, h - m - l); ctx.lineTo(m, h - m); ctx.lineTo(m + l, h - m);
+            ctx.moveTo(w - m - l, h - m); ctx.lineTo(w - m, h - m); ctx.lineTo(w - m, h - m - l);
+            ctx.stroke();
+
+            ctx.restore();
+        }
+
+        function initScene() {
+            const container = document.getElementById('webgl-container');
+            const width = window.innerWidth;
+            const height = window.innerHeight;
+
+            scene = new THREE.Scene();
+            scene.fog = new THREE.FogExp2(palette.bg, 0.012);
+
+            camera = new THREE.PerspectiveCamera(45, width / height, 0.1, 1000);
+            camera.position.set(22, 14, 28);
+
+            renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
+            renderer.setSize(width, height);
+            renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+            renderer.setClearColor(palette.bg, 1.0);
+            container.appendChild(renderer.domElement);
+
+            controls = new THREE.OrbitControls(camera, renderer.domElement);
+            controls.enableDamping = true;
+            controls.dampingFactor = 0.05;
+            controls.target.set(0, 6, 0);
+
+            canvas2d = document.getElementById('drafting-canvas');
+            ctx = canvas2d.getContext('2d');
+            resizeDraftingCanvas();
+
+            // Ambient & Directional Lighting
+            const ambientLight = new THREE.AmbientLight(0xffffff, 0.7);
+            scene.add(ambientLight);
+
+            const dirLight1 = new THREE.DirectionalLight(0xffffff, 0.8);
+            dirLight1.position.set(20, 40, 20);
+            scene.add(dirLight1);
+
+            const dirLight2 = new THREE.DirectionalLight(0x38bdf8, 0.4);
+            dirLight2.position.set(-20, -10, -20);
+            scene.add(dirLight2);
+
+            // Construct 3D Gundam Model
+            gundamGroup = createGundamModel();
+            scene.add(gundamGroup);
+
+            // Build Ground Architectural Grid
+            buildArchitecturalGrid();
+
+            // Build Perspective Lines & Vanishing Pyramid
+            buildVanishingPyramid();
+
+            // Initialize Dynamic Labels
+            initLabeledVertices();
+
+            window.addEventListener('resize', onWindowResize);
+            setupUIEventListeners();
+            updatePaletteUI();
+        }
+
+        function buildArchitecturalGrid() {
+            if (gridHelper) scene.remove(gridHelper);
+
+            gridHelper = new THREE.GridHelper(60, 30, palette.grid, palette.grid);
+            gridHelper.position.y = -2.5;
+            gridHelper.material.transparent = true;
+            gridHelper.material.opacity = 0.3;
+            scene.add(gridHelper);
+        }
+
+        // Explosive View Disassembly Handler
+        function updateExplodeAmount() {
+            const amt = options.explodeAmount;
+
+            // Explode arms outwards
+            if (gundamParts['arm_l_assembly']) {
+                gundamParts['arm_l_assembly'].group.position.x = gundamParts['arm_l_assembly'].origPos.x + amt * 3.5;
+            }
+            if (gundamParts['arm_r_assembly']) {
+                gundamParts['arm_r_assembly'].group.position.x = gundamParts['arm_r_assembly'].origPos.x - amt * 3.5;
+            }
+
+            // Explode head upwards
+            if (gundamParts['head_assembly']) {
+                gundamParts['head_assembly'].group.position.y = gundamParts['head_assembly'].origPos.y + amt * 3.0;
+            }
+
+            // Explode backpack backwards
+            if (gundamParts['backpack_assembly']) {
+                gundamParts['backpack_assembly'].group.position.z = gundamParts['backpack_assembly'].origPos.z - amt * 3.0;
+            }
+
+            // Explode legs outwards & down
+            if (gundamParts['leg_l_assembly']) {
+                gundamParts['leg_l_assembly'].group.position.x = gundamParts['leg_l_assembly'].origPos.x + amt * 1.8;
+                gundamParts['leg_l_assembly'].group.position.y = gundamParts['leg_l_assembly'].origPos.y - amt * 1.5;
+            }
+            if (gundamParts['leg_r_assembly']) {
+                gundamParts['leg_r_assembly'].group.position.x = gundamParts['leg_r_assembly'].origPos.x - amt * 1.8;
+                gundamParts['leg_r_assembly'].group.position.y = gundamParts['leg_r_assembly'].origPos.y - amt * 1.5;
+            }
+
+            // Explode chest vents forwards
+            if (gundamParts['vent_left'] && gundamParts['vent_right']) {
+                gundamParts['vent_left'].group.position.z = 1.2 + amt * 2.0;
+                gundamParts['vent_right'].group.position.z = 1.2 + amt * 2.0;
+            }
+        }
+
+        function updateDisplayModes() {
+            Object.values(gundamParts).forEach(part => {
+                if (!part.mesh) return;
+
+                switch (options.mode) {
+                    case 'full':
+                        part.mesh.visible = true;
+                        part.mesh.material.transparent = true;
+                        part.mesh.material.opacity = 0.65;
+                        part.line.visible = true;
+                        break;
+                    case 'wireframe':
+                        part.mesh.visible = false;
+                        part.line.visible = true;
+                        break;
+                    case 'solid':
+                        part.mesh.visible = true;
+                        part.mesh.material.transparent = false;
+                        part.mesh.material.opacity = 1.0;
+                        part.line.visible = true;
+                        break;
+                    case 'ghost':
+                        part.mesh.visible = true;
+                        part.mesh.material.transparent = true;
+                        part.mesh.material.opacity = 0.2;
+                        part.line.visible = true;
+                        break;
+                }
+            });
+        }
+
+        function updatePaletteUI() {
+            palette = PALETTES[currentPaletteKey];
+
+            document.body.style.backgroundColor = palette.bg;
+            renderer.setClearColor(palette.bg, 1.0);
+            scene.fog.color.set(palette.bg);
+
+            Object.values(gundamParts).forEach(part => {
+                if (part.mesh) {
+                    part.mesh.material.color.set(palette.solid);
+                    part.mesh.material.emissive.set(palette.solid);
+                }
+                if (part.line) {
+                    part.line.material.color.set(palette.edge);
+                }
+            });
+
+            if (gridHelper) buildArchitecturalGrid();
+            if (vanishingLinesGroup) {
+                scene.remove(vanishingLinesGroup);
+                buildVanishingPyramid();
+            }
+
+            document.querySelectorAll('.hud-panel').forEach(el => {
+                if (currentPaletteKey === 'graphite' || currentPaletteKey === 'inverted') {
+                    el.style.background = 'rgba(255, 255, 255, 0.88)';
+                    el.style.borderColor = 'rgba(148, 163, 184, 0.5)';
+                    el.style.color = '#0f172a';
+                } else {
+                    el.style.background = 'rgba(11, 25, 46, 0.82)';
+                    el.style.borderColor = 'rgba(56, 189, 248, 0.3)';
+                    el.style.color = '#7dd3fc';
+                }
+            });
+        }
+
+        function setCameraView(viewType) {
+            const duration = 800;
+            const startPos = camera.position.clone();
+            let targetPos = new THREE.Vector3();
+
+            switch (viewType) {
+                case 'isometric':
+                    targetPos.set(22, 14, 28);
+                    break;
+                case 'front':
+                    targetPos.set(0, 6, 36);
+                    break;
+                case 'side':
+                    targetPos.set(36, 6, 0);
+                    break;
+                case 'top':
+                    targetPos.set(0, 42, 0.1);
+                    break;
+            }
+
+            const startTime = performance.now();
+
+            function animateCam(time) {
+                const elapsed = time - startTime;
+                const progress = Math.min(elapsed / duration, 1.0);
+                const ease = 1 - Math.pow(1 - progress, 3);
+
+                camera.position.lerpVectors(startPos, targetPos, ease);
+                controls.update();
+
+                if (progress < 1.0) {
+                    requestAnimationFrame(animateCam);
+                }
+            }
+
+            requestAnimationFrame(animateCam);
+        }
+
+        function resizeDraftingCanvas() {
+            canvas2d.width = window.innerWidth;
+            canvas2d.height = window.innerHeight;
+        }
+
+        function onWindowResize() {
+            camera.aspect = window.innerWidth / window.innerHeight;
+            camera.updateProjectionMatrix();
+            renderer.setSize(window.innerWidth, window.innerHeight);
+            resizeDraftingCanvas();
+        }
+
+        function setupUIEventListeners() {
+            document.getElementById('mode-select').addEventListener('change', (e) => {
+                options.mode = e.target.value;
+                updateDisplayModes();
+            });
+
+            document.getElementById('palette-select').addEventListener('change', (e) => {
+                currentPaletteKey = e.target.value;
+                updatePaletteUI();
+            });
+
+            document.getElementById('explode-slider').addEventListener('input', (e) => {
+                options.explodeAmount = e.target.value / 100;
+                document.getElementById('explode-val').innerText = `${e.target.value}%`;
+                updateExplodeAmount();
+            });
+
+            document.getElementById('length-slider').addEventListener('input', (e) => {
+                const val = e.target.value / 100;
+                options.lengthMultiplier = val;
+                document.getElementById('length-val').innerText = `${val.toFixed(1)}x`;
+                if (vanishingLinesGroup) vanishingLinesGroup.scale.set(val, val, val);
+            });
+
+            document.getElementById('rotate-toggle').addEventListener('change', (e) => {
+                options.autoRotate = e.target.checked;
+            });
+
+            document.getElementById('animate-toggle').addEventListener('change', (e) => {
+                options.animateBreathing = e.target.checked;
+            });
+
+            document.getElementById('speech-input').addEventListener('input', (e) => {
+                document.getElementById('speech-bubble-text').innerText = e.target.value;
+            });
+
+            document.getElementById('toggle-vanishing').addEventListener('change', (e) => {
+                options.showVanishing = e.target.checked;
+                if (vanishingLinesGroup) vanishingLinesGroup.visible = options.showVanishing;
+            });
+
+            document.getElementById('toggle-labels').addEventListener('change', (e) => {
+                options.showLabels = e.target.checked;
+            });
+
+            document.getElementById('toggle-bubble').addEventListener('change', (e) => {
+                options.showBubble = e.target.checked;
+                document.getElementById('speech-bubble-container').style.display = options.showBubble ? 'block' : 'none';
+            });
+
+            document.getElementById('toggle-grid').addEventListener('change', (e) => {
+                options.showGrid = e.target.checked;
+                if (gridHelper) gridHelper.visible = options.showGrid;
+            });
+
+            document.getElementById('reset-cam-btn').addEventListener('click', () => {
+                setCameraView('isometric');
+            });
+
+            document.querySelectorAll('.view-btn').forEach(btn => {
+                btn.addEventListener('click', () => {
+                    document.querySelectorAll('.view-btn').forEach(b => {
+                        b.classList.remove('active', 'bg-cyan-500/20', 'border', 'border-cyan-500/40', 'text-cyan-300');
+                        b.classList.add('text-cyan-400/80');
+                    });
+                    btn.classList.add('active', 'bg-cyan-500/20', 'border', 'border-cyan-500/40', 'text-cyan-300');
+                    setCameraView(btn.dataset.view);
+                });
+            });
+
+            document.getElementById('toggle-hud-btn').addEventListener('click', () => {
+                const hud = document.getElementById('hud-controls');
+                hud.classList.toggle('hidden');
+            });
+        }
+
+        function animate() {
+            requestAnimationFrame(animate);
+
+            animationTime += 0.02;
+
+            if (options.autoRotate) {
+                gundamGroup.rotation.y += 0.008;
+            }
+
+            if (options.animateBreathing && gundamParts['torso_assembly']) {
+                // Subtle breathing motion
+                const breath = Math.sin(animationTime * 2) * 0.15;
+                gundamParts['torso_assembly'].group.position.y = gundamParts['torso_assembly'].origPos.y + breath * 0.5;
+                gundamParts['head_assembly'].group.position.y = gundamParts['head_assembly'].origPos.y + breath * 0.5;
+                
+                // Arm slight sway
+                if (gundamParts['arm_l_assembly'] && gundamParts['arm_r_assembly']) {
+                    gundamParts['arm_l_assembly'].group.rotation.z = Math.sin(animationTime * 1.5) * 0.03;
+                    gundamParts['arm_r_assembly'].group.rotation.z = -Math.sin(animationTime * 1.5) * 0.03;
+                }
+            }
+
+            controls.update();
+
+            // Update live CAD coordinates in UI
+            const cPos = camera.position;
+            document.getElementById('live-coords').innerText = `XYZ: [${cPos.x.toFixed(1)}, ${cPos.y.toFixed(1)}, ${cPos.z.toFixed(1)}]`;
+
+            renderer.render(scene, camera);
+            updateScreenProjections();
+        }
+
+        window.onload = function() {
+            initScene();
+            animate();
+        };
+    </script>
+</body>
+</html>

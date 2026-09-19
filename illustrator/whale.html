@@ -1,0 +1,597 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Geometric Blueprint Blue Whale</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Vt323&family=Architects+Daughter&family=Inter:wght@300;400;600&display=swap" rel="stylesheet">
+    <style>
+        body {
+            margin: 0;
+            overflow: hidden;
+            background-color: #f3f0e6;
+            font-family: 'Inter', sans-serif;
+            user-select: none;
+        }
+
+        /* Paper texture overlay */
+        .paper-bg {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100vw;
+            height: 100vh;
+            pointer-events: none;
+            background-image: 
+                linear-gradient(rgba(180, 190, 200, 0.12) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(180, 190, 200, 0.12) 1px, transparent 1px);
+            background-size: 24px 24px;
+            z-index: 1;
+        }
+
+        .handwritten {
+            font-family: 'Architects Daughter', cursive;
+        }
+
+        .pixel-font {
+            font-family: 'Vt323', monospace;
+        }
+
+        /* Speech bubble style matching meme */
+        .speech-bubble {
+            position: absolute;
+            background: rgba(253, 252, 248, 0.92);
+            border: 2px solid #2b303a;
+            border-radius: 4px;
+            padding: 12px 18px;
+            box-shadow: 3px 4px 0px rgba(43, 48, 58, 0.2);
+            z-index: 10;
+        }
+
+        .speech-bubble::after {
+            content: '';
+            position: absolute;
+            bottom: -12px;
+            left: 24px;
+            border-width: 12px 10px 0 0;
+            border-style: solid;
+            border-color: rgba(253, 252, 248, 0.92) transparent;
+            display: block;
+            width: 0;
+        }
+
+        .speech-bubble::before {
+            content: '';
+            position: absolute;
+            bottom: -15px;
+            left: 23px;
+            border-width: 14px 12px 0 0;
+            border-style: solid;
+            border-color: #2b303a transparent;
+            display: block;
+            width: 0;
+        }
+
+        /* Binder ring clip styling on left edge */
+        .binder-ring {
+            width: 18px;
+            height: 36px;
+            border: 3px solid #333;
+            border-right: none;
+            border-radius: 18px 0 0 18px;
+            background: linear-gradient(135deg, #e6e6e6, #888);
+            box-shadow: 2px 2px 5px rgba(0,0,0,0.2);
+        }
+
+        /* Glassmorphism control panel */
+        .panel {
+            background: rgba(250, 248, 242, 0.85);
+            backdrop-filter: blur(8px);
+            border: 1px solid rgba(43, 48, 58, 0.2);
+            box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.05);
+        }
+
+        /* Custom toggle switch */
+        .toggle-checkbox:checked {
+            right: 0;
+            border-color: #2b303a;
+        }
+        .toggle-checkbox:checked + .toggle-label {
+            background-color: #3b4252;
+        }
+
+        canvas {
+            display: block;
+            outline: none;
+        }
+    </style>
+</head>
+<body class="w-screen h-screen overflow-hidden">
+    <!-- Grid & Paper background effect -->
+    <div class="paper-bg"></div>
+
+    <!-- Notebook Binder Rings (Left edge decoration) -->
+    <div class="absolute left-1 top-0 bottom-0 flex flex-col justify-around z-20 pointer-events-none py-12">
+        <div class="binder-ring"></div>
+        <div class="binder-ring"></div>
+        <div class="binder-ring"></div>
+    </div>
+
+    <!-- Speech Bubble Meme Reference -->
+    <div class="speech-bubble top-8 left-12 sm:left-16 max-w-xs transition-all duration-300">
+        <p class="pixel-font text-xl text-slate-800 font-bold leading-tight select-text" id="bubbleText">
+            Bây - bi à~~~...<br>Em nhìn hơi lâu rồi đấy ♡
+        </p>
+    </div>
+
+    <!-- 3D Canvas Container -->
+    <div id="canvas-container" class="w-full h-full cursor-grab active:cursor-grabbing"></div>
+
+    <!-- 2D Overlay Canvas for Vertex Labels and Technical Annotations -->
+    <canvas id="annotation-canvas" class="absolute inset-0 pointer-events-none z-5"></canvas>
+
+    <!-- Controls Panel -->
+    <div class="panel absolute bottom-6 right-6 p-4 rounded-xl z-20 w-72 sm:w-80 transition-all text-slate-800">
+        <div class="flex items-center justify-between pb-3 mb-3 border-b border-slate-300">
+            <h3 class="font-bold text-sm uppercase tracking-wider text-slate-700 flex items-center gap-2">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z"></path></svg>
+                Blueprint Controls
+            </h3>
+            <span class="text-xs bg-slate-200 px-2 py-0.5 rounded font-mono">3D Mesh</span>
+        </div>
+
+        <div class="space-y-3 text-sm">
+            <!-- Toggle Wireframe -->
+            <div class="flex items-center justify-between">
+                <label for="toggleWireframe" class="cursor-pointer text-slate-700 font-medium">Wireframe & Edges</label>
+                <input type="checkbox" id="toggleWireframe" checked class="w-4 h-4 accent-slate-800 rounded cursor-pointer">
+            </div>
+
+            <!-- Toggle Labels -->
+            <div class="flex items-center justify-between">
+                <label for="toggleLabels" class="cursor-pointer text-slate-700 font-medium">Vertex Points & Labels</label>
+                <input type="checkbox" id="toggleLabels" checked class="w-4 h-4 accent-slate-800 rounded cursor-pointer">
+            </div>
+
+            <!-- Toggle Technical Grid & Geometry -->
+            <div class="flex items-center justify-between">
+                <label for="togglePyramid" class="cursor-pointer text-slate-700 font-medium">Construction Pyramid (S.ABCD)</label>
+                <input type="checkbox" id="togglePyramid" checked class="w-4 h-4 accent-slate-800 rounded cursor-pointer">
+            </div>
+
+            <!-- Toggle Solid Shading -->
+            <div class="flex items-center justify-between">
+                <label for="toggleFaces" class="cursor-pointer text-slate-700 font-medium">Facet Fill / Shading</label>
+                <input type="checkbox" id="toggleFaces" checked class="w-4 h-4 accent-slate-800 rounded cursor-pointer">
+            </div>
+
+            <!-- Swimming Motion -->
+            <div class="flex items-center justify-between">
+                <label for="toggleAnimate" class="cursor-pointer text-slate-700 font-medium">Swimming Animation</label>
+                <input type="checkbox" id="toggleAnimate" checked class="w-4 h-4 accent-slate-800 rounded cursor-pointer">
+            </div>
+
+            <!-- Shading Opacity Slider -->
+            <div class="pt-1">
+                <div class="flex justify-between text-xs text-slate-600 mb-1">
+                    <span>Shading Opacity</span>
+                    <span id="opacityVal">20%</span>
+                </div>
+                <input type="range" id="opacitySlider" min="0" max="100" value="20" class="w-full h-1.5 bg-slate-300 rounded-lg appearance-none cursor-pointer accent-slate-800">
+            </div>
+        </div>
+
+        <!-- Action Buttons -->
+        <div class="flex gap-2 mt-4 pt-3 border-t border-slate-300">
+            <button id="btnResetView" class="flex-1 py-1.5 px-3 bg-slate-800 hover:bg-slate-700 text-white rounded text-xs font-semibold transition active:scale-95 shadow">
+                Reset View
+            </button>
+            <button id="btnChangeText" class="py-1.5 px-3 bg-slate-200 hover:bg-slate-300 text-slate-800 rounded text-xs font-semibold transition active:scale-95">
+                Edit Text
+            </button>
+        </div>
+    </div>
+
+    <!-- Technical Drawing Information Header -->
+    <div class="absolute top-6 right-6 text-right z-10 pointer-events-none hidden sm:block">
+        <h1 class="font-bold text-slate-800 text-lg uppercase tracking-wider font-mono">DRAWING NO. 04-WHALE</h1>
+        <p class="text-xs text-slate-500 font-mono">Balaenoptera musculus - Geometric Draft</p>
+        <p class="text-xs text-slate-400 font-mono">SCALE: 1:200 | AXONOMETRIC PERSPECTIVE</p>
+    </div>
+
+    <script>
+        // Global variables & setup
+        let scene, camera, renderer, controls;
+        let whaleGroup, whaleMesh, wireframeLine, verticesPoints, pyramidGroup, axesGroup;
+        let annotationCanvas, annotationCtx;
+        
+        // Animation variables
+        let clock = new THREE.Clock();
+        let isAnimating = true;
+
+        // UI Toggles State
+        const state = {
+            showWireframe: true,
+            showLabels: true,
+            showPyramid: true,
+            showFaces: true,
+            opacity: 0.2
+        };
+
+        // Initialize Application
+        window.addEventListener('DOMContentLoaded', () => {
+            initThree();
+            createBlueWhale();
+            createConstructionPyramid();
+            createAxes();
+            setupAnnotations();
+            setupEventListeners();
+            animate();
+        });
+
+        function initThree() {
+            const container = document.getElementById('canvas-container');
+
+            // Scene setup
+            scene = new THREE.Scene();
+            scene.fog = new THREE.FogExp2(0xf3f0e6, 0.015);
+
+            // Camera setup
+            camera = new THREE.PerspectiveCamera(45, window.innerWidth / window.innerHeight, 0.1, 1000);
+            camera.position.set(25, 18, 35);
+
+            // Renderer setup
+            renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
+            renderer.setSize(window.innerWidth, window.innerHeight);
+            renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+            renderer.setClearColor(0xf3f0e6, 1);
+            container.appendChild(renderer.domElement);
+
+            // Orbit Controls
+            controls = new THREE.OrbitControls(camera, renderer.domElement);
+            controls.enableDamping = true;
+            controls.dampingFactor = 0.05;
+            controls.maxDistance = 100;
+            controls.minDistance = 5;
+            controls.target.set(0, 0, 0);
+
+            // Ambient Pencil Light
+            const ambientLight = new THREE.AmbientLight(0xffffff, 0.8);
+            scene.add(ambientLight);
+
+            const dirLight = new THREE.DirectionalLight(0xffffff, 0.5);
+            dirLight.position.set(10, 20, 15);
+            scene.add(dirLight);
+
+            // Group container for the whale
+            whaleGroup = new THREE.Group();
+            scene.add(whaleGroup);
+        }
+
+        function createBlueWhale() {
+            // Define low-poly 3D vertices for a Blue Whale
+            const rawVertices = [
+                // Head & Snout (0 - 5)
+                [0, 0, 14],       // 0: Snout tip (S_0)
+                [-2.2, 0.8, 10],  // 1: Head top-left
+                [2.2, 0.8, 10],   // 2: Head top-right
+                [-2.8, -1.2, 10], // 3: Jaw bottom-left
+                [2.8, -1.2, 10],  // 4: Jaw bottom-right
+                [0, -1.8, 11],    // 5: Throat bottom center
+
+                // Mid Body / Chest (6 - 11)
+                [-3.5, 1.8, 4],   // 6: Blowhole / Back top-left (T1)
+                [3.5, 1.8, 4],    // 7: Back top-right (T2)
+                [-4.2, -1.8, 4],  // 8: Belly left
+                [4.2, -1.8, 4],   // 9: Belly right
+                [0, 2.4, 4],      // 10: Spine high point
+                [0, -2.8, 4],     // 11: Belly ridge low
+
+                // Pectoral Fins Left & Right (12 - 15)
+                [-8.5, -3.2, 2],  // 12: Left Fin Tip (P1)
+                [-4.8, -2.2, 2],  // 13: Left Fin Joint (P2)
+                [8.5, -3.2, 2],   // 14: Right Fin Tip (P3)
+                [4.8, -2.2, 2],   // 15: Right Fin Joint (P4)
+
+                // Rear Body & Dorsal Fin Area (16 - 21)
+                [-2.2, 1.2, -4],  // 16: Rear back-left
+                [2.2, 1.2, -4],   // 17: Rear back-right
+                [-2.2, -1.2, -4], // 18: Rear belly-left
+                [2.2, -1.2, -4],  // 19: Rear belly-right
+                [0, 2.6, -5],     // 20: Dorsal fin tip (D1)
+                [0, 1.0, -7],     // 21: Tail base top
+
+                // Fluke / Tail Structure (22 - 27)
+                [0, -0.6, -9],    // 22: Tail stalk end
+                [-6.5, 0.8, -13], // 23: Left Fluke Tip (V1)
+                [6.5, 0.8, -13],  // 24: Right Fluke Tip (V2)
+                [0, 0.4, -11.5],  // 25: Fluke center notch
+                [-1.5, 0.2, -11], // 26: Fluke left joint
+                [1.5, 0.2, -11]   // 27: Fluke right joint
+            ];
+
+            const vertices = new Float32Array(rawVertices.flat());
+
+            // Define Triangular Facets
+            const indices = [
+                // Head
+                0, 1, 2,   0, 3, 1,   0, 2, 4,   0, 5, 3,   0, 4, 5,
+                1, 6, 2,   1, 3, 6,   2, 7, 4,   3, 8, 6,   4, 7, 9,
+                3, 5, 8,   4, 9, 5,   5, 11, 8,  5, 9, 11,
+
+                // Trunk / Midsection
+                1, 10, 6,  2, 7, 10,  6, 10, 7,
+                6, 8, 16,  7, 17, 9,  8, 18, 16, 9, 17, 19,
+                10, 16, 17, 11, 18, 19, 8, 11, 18, 9, 19, 11,
+
+                // Pectoral Fins
+                8, 12, 13,  8, 13, 16, 9, 15, 14, 9, 17, 15,
+
+                // Dorsal & Rear
+                16, 20, 17, 16, 21, 20, 17, 20, 21,
+                16, 18, 21, 17, 21, 19, 18, 22, 21, 19, 21, 22,
+
+                // Tail Fluke
+                21, 23, 26, 21, 25, 23, 21, 24, 25, 21, 27, 24,
+                22, 26, 23, 22, 24, 27, 22, 25, 26, 22, 27, 25
+            ];
+
+            const geometry = new THREE.BufferGeometry();
+            geometry.setAttribute('position', new THREE.BufferAttribute(vertices, 3));
+            geometry.setIndex(indices);
+            geometry.computeVertexNormals();
+
+            // Facet Solid Material (Sketch Pencil Gray Tone)
+            const material = new THREE.MeshBasicMaterial({
+                color: 0x3a4454,
+                transparent: true,
+                opacity: state.opacity,
+                side: THREE.DoubleSide
+            });
+
+            whaleMesh = new THREE.Mesh(geometry, material);
+            whaleGroup.add(whaleMesh);
+
+            // Crisp Wireframe Outline
+            const wireframeGeo = new THREE.WireframeGeometry(geometry);
+            const lineMat = new THREE.LineBasicMaterial({
+                color: 0x1e2530,
+                linewidth: 1.5
+            });
+            wireframeLine = new THREE.LineSegments(wireframeGeo, lineMat);
+            whaleGroup.add(wireframeLine);
+
+            // Vertex Point Markers (Dots)
+            const pointGeo = new THREE.BufferGeometry();
+            pointGeo.setAttribute('position', new THREE.BufferAttribute(vertices, 3));
+            const pointMat = new THREE.PointsMaterial({
+                color: 0x1a202c,
+                size: 0.4,
+                sizeAttenuation: true
+            });
+            verticesPoints = new THREE.Points(pointGeo, pointMat);
+            whaleGroup.add(verticesPoints);
+
+            // Save key annotated vertex positions for 2D label rendering
+            window.labeledVertices = [
+                { pos: new THREE.Vector3(...rawVertices[0]), label: 'S0 (Snout)' },
+                { pos: new THREE.Vector3(...rawVertices[6]), label: 'T1' },
+                { pos: new THREE.Vector3(...rawVertices[7]), label: 'T2' },
+                { pos: new THREE.Vector3(...rawVertices[12]), label: 'P1 (Fin L)' },
+                { pos: new THREE.Vector3(...rawVertices[14]), label: 'P3 (Fin R)' },
+                { pos: new THREE.Vector3(...rawVertices[20]), label: 'D1 (Dorsal)' },
+                { pos: new THREE.Vector3(...rawVertices[23]), label: 'V1 (Fluke L)' },
+                { pos: new THREE.Vector3(...rawVertices[24]), label: 'V2 (Fluke R)' }
+            ];
+        }
+
+        function createConstructionPyramid() {
+            pyramidGroup = new THREE.Group();
+
+            // S.ABCD Apex Pyramid Structure like the original sketch
+            const apex = new THREE.Vector3(0, 16, 2);
+            const baseA = new THREE.Vector3(-8, 6, 8);
+            const baseB = new THREE.Vector3(8, 6, 8);
+            const baseC = new THREE.Vector3(8, 6, -4);
+            const baseD = new THREE.Vector3(-8, 6, -4);
+
+            const points = [
+                // Base
+                baseA, baseB,  baseB, baseC,  baseC, baseD,  baseD, baseA,
+                // Apex sides
+                apex, baseA,   apex, baseB,   apex, baseC,   apex, baseD,
+                // Dashed projection down to whale back
+                apex, new THREE.Vector3(0, 2, 2),
+                baseA, new THREE.Vector3(-3.5, 1.8, 4),
+                baseB, new THREE.Vector3(3.5, 1.8, 4)
+            ];
+
+            const lineGeo = new THREE.BufferGeometry().setFromPoints(points);
+            const lineMat = new THREE.LineDashedMaterial({
+                color: 0x718096,
+                dashSize: 0.6,
+                gapSize: 0.4,
+                linewidth: 1
+            });
+
+            const pyramidLines = new THREE.LineSegments(lineGeo, lineMat);
+            pyramidLines.computeLineDistances(); // Needed for dashed lines
+            pyramidGroup.add(pyramidLines);
+
+            // Add Labels to Apex Pyramid
+            window.pyramidLabels = [
+                { pos: apex, label: 'S (Apex)' },
+                { pos: baseA, label: 'A' },
+                { pos: baseB, label: 'B' },
+                { pos: baseC, label: 'C' },
+                { pos: baseD, label: 'D' }
+            ];
+
+            scene.add(pyramidGroup);
+        }
+
+        function createAxes() {
+            axesGroup = new THREE.Group();
+            
+            const axisLength = 18;
+            const origin = new THREE.Vector3(0, -4, 0);
+
+            // Dashed Coordinate Axes
+            const axesPoints = [
+                origin, new THREE.Vector3(axisLength, -4, 0),  // X Axis
+                origin, new THREE.Vector3(0, axisLength - 4, 0), // Y Axis
+                origin, new THREE.Vector3(0, -4, axisLength)   // Z Axis
+            ];
+
+            const axesGeo = new THREE.BufferGeometry().setFromPoints(axesPoints);
+            const axesMat = new THREE.LineDashedMaterial({
+                color: 0xa0aec0,
+                dashSize: 0.5,
+                gapSize: 0.3
+            });
+
+            const axesLines = new THREE.LineSegments(axesGeo, axesMat);
+            axesLines.computeLineDistances();
+            axesGroup.add(axesLines);
+
+            window.axisLabels = [
+                { pos: new THREE.Vector3(axisLength + 1, -4, 0), label: 'X' },
+                { pos: new THREE.Vector3(0, axisLength - 3, 0), label: 'Y' },
+                { pos: new THREE.Vector3(0, -4, axisLength + 1), label: 'Z' }
+            ];
+
+            scene.add(axesGroup);
+        }
+
+        function setupAnnotations() {
+            annotationCanvas = document.getElementById('annotation-canvas');
+            annotationCtx = annotationCanvas.getContext('2d');
+            resizeAnnotationCanvas();
+        }
+
+        function resizeAnnotationCanvas() {
+            annotationCanvas.width = window.innerWidth;
+            annotationCanvas.height = window.innerHeight;
+        }
+
+        // Draw 2D text labels anchored to 3D positions
+        function renderLabels() {
+            annotationCtx.clearRect(0, 0, annotationCanvas.width, annotationCanvas.height);
+
+            if (!state.showLabels) return;
+
+            annotationCtx.font = '12px "Vt323", monospace';
+            annotationCtx.fillStyle = '#2d3748';
+            annotationCtx.strokeStyle = '#f3f0e6';
+            annotationCtx.lineWidth = 3;
+
+            const allLabels = [
+                ...window.labeledVertices.map(v => ({ ...v, worldPos: v.pos.clone().applyMatrix4(whaleGroup.matrixWorld) })),
+                ...(state.showPyramid ? window.pyramidLabels.map(v => ({ ...v, worldPos: v.pos.clone() })) : []),
+                ...window.axisLabels.map(v => ({ ...v, worldPos: v.pos.clone() }))
+            ];
+
+            const tempV = new THREE.Vector3();
+
+            allLabels.forEach(item => {
+                tempV.copy(item.worldPos);
+                tempV.project(camera);
+
+                // Check if behind camera
+                if (tempV.z > 1) return;
+
+                const x = (tempV.x * 0.5 + 0.5) * window.innerWidth;
+                const y = (-tempV.y * 0.5 + 0.5) * window.innerHeight;
+
+                // Draw tiny crosshair at vertex
+                annotationCtx.beginPath();
+                annotationCtx.arc(x, y, 2.5, 0, Math.PI * 2);
+                annotationCtx.fillStyle = '#1a202c';
+                annotationCtx.fill();
+
+                // Text background outline for legibility
+                annotationCtx.strokeText(item.label, x + 6, y - 4);
+                annotationCtx.fillText(item.label, x + 6, y - 4);
+            });
+        }
+
+        function setupEventListeners() {
+            window.addEventListener('resize', () => {
+                camera.aspect = window.innerWidth / window.innerHeight;
+                camera.updateProjectionMatrix();
+                renderer.setSize(window.innerWidth, window.innerHeight);
+                resizeAnnotationCanvas();
+            });
+
+            // Toggles
+            document.getElementById('toggleWireframe').addEventListener('change', (e) => {
+                state.showWireframe = e.target.checked;
+                wireframeLine.visible = state.showWireframe;
+            });
+
+            document.getElementById('toggleLabels').addEventListener('change', (e) => {
+                state.showLabels = e.target.checked;
+                verticesPoints.visible = state.showLabels;
+            });
+
+            document.getElementById('togglePyramid').addEventListener('change', (e) => {
+                state.showPyramid = e.target.checked;
+                pyramidGroup.visible = state.showPyramid;
+            });
+
+            document.getElementById('toggleFaces').addEventListener('change', (e) => {
+                state.showFaces = e.target.checked;
+                whaleMesh.visible = state.showFaces;
+            });
+
+            document.getElementById('toggleAnimate').addEventListener('change', (e) => {
+                isAnimating = e.target.checked;
+            });
+
+            const opacitySlider = document.getElementById('opacitySlider');
+            opacitySlider.addEventListener('input', (e) => {
+                const val = e.target.value;
+                state.opacity = val / 100;
+                whaleMesh.material.opacity = state.opacity;
+                document.getElementById('opacityVal').innerText = `${val}%`;
+            });
+
+            // Reset Camera View
+            document.getElementById('btnResetView').addEventListener('click', () => {
+                camera.position.set(25, 18, 35);
+                controls.target.set(0, 0, 0);
+                controls.update();
+            });
+
+            // Custom Meme Text
+            document.getElementById('btnChangeText').addEventListener('click', () => {
+                const currentText = document.getElementById('bubbleText').innerText.replace(/\n/g, ' ');
+                const newText = prompt('Enter text for speech bubble:', currentText);
+                if (newText !== null && newText.trim() !== '') {
+                    document.getElementById('bubbleText').innerHTML = newText.replace(/(.{20})/g, '$1<br>');
+                }
+            });
+        }
+
+        function animate() {
+            requestAnimationFrame(animate);
+
+            const elapsedTime = clock.getElapsedTime();
+
+            // Gentle Swimming Motion
+            if (isAnimating) {
+                whaleGroup.position.y = Math.sin(elapsedTime * 1.5) * 0.8;
+                whaleGroup.rotation.z = Math.sin(elapsedTime * 1.2) * 0.05;
+                whaleGroup.rotation.y = Math.sin(elapsedTime * 0.8) * 0.08;
+            }
+
+            controls.update();
+            renderer.render(scene, camera);
+            renderLabels();
+        }
+    </script>
+</body>
+</html>

@@ -1,0 +1,1161 @@
+<!DOCTYPE html>
+<html lang="vi">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Mô Phỏng Vũ Trụ - Auto Camera Tracking & Audio Effects</title>
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+            user-select: none;
+            -webkit-user-select: none;
+        }
+
+        html,
+        body {
+            width: 100%;
+            height: 100%;
+            overflow: hidden;
+            background: #020617;
+            color: #f1f5f9;
+            touch-action: none;
+        }
+
+        #simCanvas {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background:
+                radial-gradient(circle at 15% 26%, rgba(125, 211, 252, 0.72) 0 2px, transparent 3px),
+                radial-gradient(circle at 27% 43%, rgba(251, 191, 36, 0.62) 0 2px, transparent 3px),
+                radial-gradient(circle at 39% 35%, rgba(244, 114, 182, 0.52) 0 2px, transparent 3px),
+                radial-gradient(circle at 48% 53%, rgba(186, 230, 253, 0.7) 0 2px, transparent 3px),
+                radial-gradient(circle at 59% 45%, rgba(251, 191, 36, 0.58) 0 2px, transparent 3px),
+                radial-gradient(circle at 70% 61%, rgba(125, 211, 252, 0.62) 0 2px, transparent 3px),
+                radial-gradient(circle at 82% 54%, rgba(244, 114, 182, 0.48) 0 2px, transparent 3px),
+                radial-gradient(circle at 90% 72%, rgba(186, 230, 253, 0.58) 0 2px, transparent 3px),
+                radial-gradient(circle at 21% 67%, rgba(186, 230, 253, 0.44) 0 1px, transparent 2px),
+                radial-gradient(circle at 63% 25%, rgba(251, 191, 36, 0.42) 0 1px, transparent 2px),
+                radial-gradient(circle at center, #0b1329 0%, #020617 100%);
+            touch-action: none;
+            cursor: crosshair;
+            z-index: 1;
+        }
+
+        .header-overlay {
+            position: absolute;
+            top: 15px;
+            left: 15px;
+            z-index: 10;
+            pointer-events: none;
+            max-width: 65vw;
+        }
+
+        h1 {
+            color: #fbbf24;
+            font-size: 1.1rem;
+            text-shadow: 0 2px 10px rgba(0, 0, 0, 0.7);
+        }
+
+        p.subtitle {
+            color: #94a3b8;
+            font-size: 0.75rem;
+            text-shadow: 0 2px 10px rgba(0, 0, 0, 0.7);
+            display: none;
+        }
+
+        @media (min-width: 600px) {
+            h1 {
+                font-size: 1.5rem;
+            }
+
+            p.subtitle {
+                display: block;
+            }
+
+            .header-overlay {
+                max-width: none;
+            }
+        }
+
+        .canvas-hint {
+            margin-top: 6px;
+            display: inline-block;
+            background: rgba(15, 23, 42, 0.75);
+            padding: 4px 10px;
+            border-radius: 20px;
+            font-size: 0.75rem;
+            color: #fbbf24;
+            border: 1px solid rgba(251, 191, 36, 0.3);
+            backdrop-filter: blur(8px);
+        }
+
+        .toggle-dashboard-btn {
+            position: fixed;
+            top: calc(var(--visual-viewport-top, 0px) + max(15px, env(safe-area-inset-top)));
+            right: 15px;
+            z-index: 20;
+            background: rgba(15, 23, 42, 0.85);
+            border: 1px solid rgba(251, 191, 36, 0.4);
+            color: #fbbf24;
+            padding: 8px 12px;
+            border-radius: 12px;
+            font-size: 0.85rem;
+            font-weight: 700;
+            cursor: pointer;
+            backdrop-filter: blur(10px);
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.4);
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .toggle-dashboard-btn:active {
+            transform: scale(0.95);
+        }
+
+        .dashboard {
+            position: fixed;
+            top: calc(var(--visual-viewport-top, 0px) + max(60px, calc(env(safe-area-inset-top) + 45px)));
+            right: 15px;
+            z-index: 10;
+            width: 300px;
+            max-height: calc(var(--visual-viewport-height, 100vh) - 80px);
+            overflow-y: auto;
+            background: rgba(15, 23, 42, 0.85);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            padding: 14px;
+            border-radius: 16px;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.5);
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            transition: opacity 0.3s ease, transform 0.3s ease, visibility 0.3s;
+        }
+
+        .dashboard.hidden {
+            opacity: 0;
+            transform: translateY(-10px) scale(0.95);
+            pointer-events: none;
+            visibility: hidden;
+        }
+
+        .dashboard::-webkit-scrollbar {
+            width: 4px;
+        }
+
+        .dashboard::-webkit-scrollbar-thumb {
+            background: rgba(255, 255, 255, 0.2);
+            border-radius: 4px;
+        }
+
+        .btn-group {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 8px;
+        }
+
+        button {
+            padding: 8px 10px;
+            border-radius: 8px;
+            border: none;
+            font-weight: 600;
+            font-size: 0.8rem;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
+        }
+
+        button:active {
+            transform: scale(0.96);
+        }
+
+        .btn-preset {
+            background: #3b82f6;
+            color: white;
+            grid-column: span 2;
+        }
+
+        .btn-preset:hover {
+            background: #2563eb;
+        }
+
+        .btn-clear {
+            background: #475569;
+            color: white;
+            grid-column: span 2;
+        }
+
+        .btn-clear:hover {
+            background: #334155;
+        }
+
+        .btn-mode {
+            background: #8b5cf6;
+            color: white;
+            grid-column: span 2;
+            padding: 9px;
+        }
+
+        .btn-mode:hover {
+            background: #7c3aed;
+        }
+
+        .control-card {
+            background: rgba(30, 41, 59, 0.6);
+            padding: 8px 10px;
+            border-radius: 10px;
+            border: 1px solid rgba(255, 255, 255, 0.05);
+        }
+
+        label {
+            font-weight: 600;
+            font-size: 0.78rem;
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 4px;
+        }
+
+        input[type=range] {
+            width: 100%;
+            accent-color: #fbbf24;
+            cursor: pointer;
+        }
+
+        .language-select {
+            width: 100%;
+            padding: 8px 10px;
+            border: 1px solid rgba(255, 255, 255, 0.12);
+            border-radius: 8px;
+            background: #1e293b;
+            color: #f1f5f9;
+            font-size: 0.8rem;
+            cursor: pointer;
+        }
+
+        .toggle-row {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            background: rgba(30, 41, 59, 0.6);
+            padding: 7px 10px;
+            border-radius: 10px;
+            border: 1px solid rgba(255, 255, 255, 0.05);
+            font-size: 0.78rem;
+            font-weight: 600;
+        }
+
+        .switch {
+            position: relative;
+            display: inline-block;
+            width: 36px;
+            height: 18px;
+        }
+
+        .switch input {
+            opacity: 0;
+            width: 0;
+            height: 0;
+        }
+
+        .slider {
+            position: absolute;
+            cursor: pointer;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background-color: #334155;
+            transition: .3s;
+            border-radius: 20px;
+        }
+
+        .slider:before {
+            position: absolute;
+            content: "";
+            height: 12px;
+            width: 12px;
+            left: 3px;
+            bottom: 3px;
+            background-color: white;
+            transition: .3s;
+            border-radius: 50%;
+        }
+
+        input:checked+.slider {
+            background-color: #fbbf24;
+        }
+
+        input:checked+.slider:before {
+            transform: translateX(18px);
+        }
+
+        .stats-card {
+            background: rgba(30, 41, 59, 0.6);
+            padding: 8px;
+            border-radius: 10px;
+            border: 1px solid rgba(255, 255, 255, 0.05);
+            display: flex;
+            justify-content: space-around;
+            text-align: center;
+        }
+
+        .stat-item-title {
+            font-size: 0.68rem;
+            color: #94a3b8;
+            text-transform: uppercase;
+        }
+
+        .stat-item-val {
+            font-size: 0.95rem;
+            font-weight: 700;
+            margin-top: 2px;
+        }
+
+        .zoom-controls {
+            display: flex;
+            gap: 6px;
+            align-items: center;
+        }
+
+        .btn-zoom {
+            background: #334155;
+            color: white;
+            flex: 1;
+            padding: 6px;
+        }
+
+        .btn-zoom:hover {
+            background: #475569;
+        }
+
+        .guide-box {
+            background: rgba(251, 191, 36, 0.08);
+            border-left: 3px solid #fbbf24;
+            padding: 6px 8px;
+            border-radius: 0 8px 8px 0;
+            font-size: 0.73rem;
+            color: #cbd5e1;
+            line-height: 1.3;
+        }
+    </style>
+</head>
+
+<body>
+
+    <canvas id="simCanvas"></canvas>
+
+    <div class="header-overlay">
+        <h1 data-i18n="title">Mô Phỏng Vũ Trụ</h1>
+        <p class="subtitle" data-i18n="subtitle">Camera tự động khóa Mặt Trời chính | Tự động xóa các hành tinh trôi quá
+            xa</p>
+        <div class="canvas-hint" id="statusHint">🪐 Chế độ: Bắn HÀNH TINH</div>
+    </div>
+
+    <button id="toggleDashBtn" class="toggle-dashboard-btn">
+        <span id="toggleIcon">⚙️</span> <span id="toggleText" data-i18n="settings">Cài Đặt</span>
+    </button>
+
+    <div class="dashboard" id="dashboard">
+        <div class="control-card">
+            <label for="languageSelect" data-i18n="language">Ngôn ngữ</label>
+            <select id="languageSelect" class="language-select" aria-label="Language">
+                <option value="vi">Tiếng Việt</option>
+                <option value="en">English</option>
+                <option value="zh">中文</option>
+                <option value="hi">हिन्दी</option>
+                <option value="es">Español</option>
+                <option value="fr">Français</option>
+                <option value="ar">العربية</option>
+                <option value="bn">বাংলা</option>
+                <option value="pt">Português</option>
+                <option value="ru">Русский</option>
+                <option value="ja">日本語</option>
+            </select>
+        </div>
+
+        <button id="spawnModeBtn" class="btn-mode">☀️ Tạo MẶT TRỜI Mới</button>
+
+        <div class="btn-group">
+            <button id="resetSystemBtn" class="btn-preset" data-i18n="reset">🌌 Khai Sinh Hệ Mẫu</button>
+            <button id="clearBtn" class="btn-clear" data-i18n="clear">🗑️ Xóa Tất Cả</button>
+        </div>
+
+        <div class="control-card">
+            <label>
+                <span data-i18n="zoom">Thu phóng (Zoom):</span>
+                <span id="zoomVal" style="color: #fbbf24;">1.0x</span>
+            </label>
+            <div class="zoom-controls">
+                <button id="zoomOutBtn" class="btn-zoom">🔍 -</button>
+                <button id="zoomResetBtn" class="btn-zoom">1.0x</button>
+                <button id="zoomInBtn" class="btn-zoom">🔍 +</button>
+            </div>
+        </div>
+
+        <div class="toggle-row">
+            <span data-i18n="sound">Âm Thanh Trải Nghiệm:</span>
+            <label class="switch">
+                <input type="checkbox" id="soundToggle">
+                <span class="slider"></span>
+            </label>
+        </div>
+
+        <div class="toggle-row">
+            <span data-i18n="camera">Khóa Camera Mặt Trời:</span>
+            <label class="switch">
+                <input type="checkbox" id="autoCamToggle" checked>
+                <span class="slider"></span>
+            </label>
+        </div>
+
+        <div class="toggle-row">
+            <span data-i18n="trails">Hiện Quỹ Đạo:</span>
+            <label class="switch">
+                <input type="checkbox" id="trailToggle" checked>
+                <span class="slider"></span>
+            </label>
+        </div>
+
+        <div class="toggle-row">
+            <span data-i18n="vectors">Hiện Vectơ Lực & Vận Tốc:</span>
+            <label class="switch">
+                <input type="checkbox" id="vectorToggle" checked>
+                <span class="slider"></span>
+            </label>
+        </div>
+
+        <div class="control-card">
+            <label>
+                <span data-i18n="gravity">Hằng số Hấp dẫn (G):</span>
+                <span id="gVal" style="color: #38bdf8;">1.0</span>
+            </label>
+            <input type="range" id="gSlider" min="0.2" max="3.0" step="0.1" value="1.0">
+        </div>
+
+        <div class="stats-card">
+            <div>
+                <div class="stat-item-title" data-i18n="suns">Mặt Trời</div>
+                <div id="sunCount" class="stat-item-val" style="color: #fbbf24;">1</div>
+            </div>
+            <div>
+                <div class="stat-item-title" data-i18n="planets">Hành Tinh</div>
+                <div id="planetCount" class="stat-item-val" style="color: #38bdf8;">0</div>
+            </div>
+            <div>
+                <div class="stat-item-title" data-i18n="culled">Đã Dọn Rác</div>
+                <div id="culledCount" class="stat-item-val" style="color: #a855f7;">0</div>
+            </div>
+        </div>
+
+        <div class="guide-box">
+            • <strong data-i18n="pinchTitle">Zoom ngón tay:</strong> <span data-i18n="pinchText">Dùng 2 ngón tay
+                chụm/xòe để phóng to/thu nhỏ trên điện thoại.</span><br>
+            • <strong data-i18n="centerTitle">Tự động Center:</strong> <span data-i18n="centerText">Khi Mặt Trời chính
+                lệch ra ngoài, Camera sẽ tự trượt lại.</span><br>
+            • <strong data-i18n="cleanupTitle">Tự dọn dẹp:</strong> <span data-i18n="cleanupText">Thiên thể văng xa
+                >5000px sẽ tự xóa.</span>
+        </div>
+    </div>
+
+    <script>
+        const canvas = document.getElementById('simCanvas');
+        const ctx = canvas.getContext('2d');
+
+        // UI Controls
+        const dashboard = document.getElementById('dashboard');
+        const toggleDashBtn = document.getElementById('toggleDashBtn');
+        const toggleIcon = document.getElementById('toggleIcon');
+        const toggleText = document.getElementById('toggleText');
+
+        const spawnModeBtn = document.getElementById('spawnModeBtn');
+        const resetSystemBtn = document.getElementById('resetSystemBtn');
+        const clearBtn = document.getElementById('clearBtn');
+        const autoCamToggle = document.getElementById('autoCamToggle');
+        const soundToggle = document.getElementById('soundToggle');
+        const trailToggle = document.getElementById('trailToggle');
+        const vectorToggle = document.getElementById('vectorToggle');
+        const gSlider = document.getElementById('gSlider');
+        const gVal = document.getElementById('gVal');
+        const zoomVal = document.getElementById('zoomVal');
+        const zoomInBtn = document.getElementById('zoomInBtn');
+        const zoomOutBtn = document.getElementById('zoomOutBtn');
+        const zoomResetBtn = document.getElementById('zoomResetBtn');
+        const sunCount = document.getElementById('sunCount');
+        const planetCount = document.getElementById('planetCount');
+        const culledCount = document.getElementById('culledCount');
+        const statusHint = document.getElementById('statusHint');
+        const languageSelect = document.getElementById('languageSelect');
+
+        const translations = {
+            vi: { title: 'Mô Phỏng Vũ Trụ', subtitle: 'Camera tự động khóa Mặt Trời chính | Tự động xóa các hành tinh trôi quá xa', settings: 'Cài Đặt', close: 'Đóng', language: 'Ngôn ngữ', reset: '🌌 Khai Sinh Hệ Mẫu', clear: '🗑️ Xóa Tất Cả', zoom: 'Thu phóng (Zoom):', sound: 'Âm Thanh Trải Nghiệm:', camera: 'Khóa Camera Mặt Trời:', trails: 'Hiện Quỹ Đạo:', vectors: 'Hiện Vectơ Lực & Vận Tốc:', gravity: 'Hằng số Hấp dẫn (G):', suns: 'Mặt Trời', planets: 'Hành Tinh', culled: 'Đã Dọn Rác', pinchTitle: 'Zoom ngón tay:', pinchText: 'Dùng 2 ngón tay chụm/xòe để phóng to/thu nhỏ trên điện thoại.', centerTitle: 'Tự động Center:', centerText: 'Khi Mặt Trời chính lệch ra ngoài, Camera sẽ tự trượt lại.', cleanupTitle: 'Tự dọn dẹp:', cleanupText: 'Thiên thể văng xa >5000px sẽ tự xóa.', modePlanet: '🪐 Chế độ: Bắn HÀNH TINH', modeSun: '☀️ Chế độ: Bắn MẶT TRỜI', createSun: '☀️ Tạo MẶT TRỜI Mới', createPlanet: '🪐 Tạo HÀNH TINH' },
+            en: { title: 'Space Simulation', subtitle: 'Camera automatically tracks the main Sun | Distant planets are removed automatically', settings: 'Settings', close: 'Close', language: 'Language', reset: '🌌 Create Solar System', clear: '🗑️ Clear All', zoom: 'Zoom:', sound: 'Experience Sound:', camera: 'Track Sun:', trails: 'Show Orbits:', vectors: 'Show Force & Velocity Vectors:', gravity: 'Gravity Constant (G):', suns: 'Suns', planets: 'Planets', culled: 'Removed', pinchTitle: 'Pinch Zoom:', pinchText: 'Use two fingers to zoom in or out on your phone.', centerTitle: 'Auto Center:', centerText: 'The camera recenters when the main Sun moves off screen.', cleanupTitle: 'Auto Cleanup:', cleanupText: 'Bodies farther than 5000px are removed.', modePlanet: '🪐 Mode: Shoot PLANET', modeSun: '☀️ Mode: Shoot SUN', createSun: '☀️ Create New SUN', createPlanet: '🪐 Create PLANET' },
+            zh: { title: '宇宙模拟', subtitle: '镜头自动锁定主太阳 | 自动移除漂移过远的行星', settings: '设置', close: '关闭', language: '语言', reset: '🌌 创建太阳系', clear: '🗑️ 全部清除', zoom: '缩放：', sound: '体验音效：', camera: '锁定太阳：', trails: '显示轨道：', vectors: '显示力与速度矢量：', gravity: '引力常数（G）：', suns: '太阳', planets: '行星', culled: '已清除', pinchTitle: '双指缩放：', pinchText: '在手机上用两根手指放大或缩小。', centerTitle: '自动居中：', centerText: '主太阳移出屏幕时，镜头会自动回到中心。', cleanupTitle: '自动清理：', cleanupText: '距离超过 5000px 的天体会被移除。', modePlanet: '🪐 模式：发射行星', modeSun: '☀️ 模式：发射太阳', createSun: '☀️ 创建新太阳', createPlanet: '🪐 创建行星' },
+            hi: { title: 'अंतरिक्ष सिमुलेशन', subtitle: 'कैमरा मुख्य सूर्य को स्वचालित रूप से ट्रैक करता है | दूर के ग्रह हटाए जाते हैं', settings: 'सेटिंग्स', close: 'बंद करें', language: 'भाषा', reset: '🌌 सौर मंडल बनाएं', clear: '🗑️ सभी हटाएं', zoom: 'ज़ूम:', sound: 'ध्वनि:', camera: 'सूर्य को ट्रैक करें:', trails: 'कक्षाएं दिखाएं:', vectors: 'बल और वेग वेक्टर दिखाएं:', gravity: 'गुरुत्वाकर्षण स्थिरांक (G):', suns: 'सूर्य', planets: 'ग्रह', culled: 'हटाए गए', pinchTitle: 'पिंच ज़ूम:', pinchText: 'फोन पर दो उंगलियों से ज़ूम करें।', centerTitle: 'स्वचालित केंद्र:', centerText: 'मुख्य सूर्य स्क्रीन से बाहर जाने पर कैमरा केंद्र में लौटता है।', cleanupTitle: 'स्वचालित सफाई:', cleanupText: '5000px से दूर पिंड हटा दिए जाते हैं।', modePlanet: '🪐 मोड: ग्रह लॉन्च करें', modeSun: '☀️ मोड: सूर्य लॉन्च करें', createSun: '☀️ नया सूर्य बनाएं', createPlanet: '🪐 ग्रह बनाएं' },
+            es: { title: 'Simulación espacial', subtitle: 'La cámara sigue automáticamente al Sol principal | Los planetas lejanos se eliminan', settings: 'Ajustes', close: 'Cerrar', language: 'Idioma', reset: '🌌 Crear sistema solar', clear: '🗑️ Borrar todo', zoom: 'Zoom:', sound: 'Sonido de experiencia:', camera: 'Seguir al Sol:', trails: 'Mostrar órbitas:', vectors: 'Mostrar vectores de fuerza y velocidad:', gravity: 'Constante gravitacional (G):', suns: 'Soles', planets: 'Planetas', culled: 'Eliminados', pinchTitle: 'Zoom con dos dedos:', pinchText: 'Usa dos dedos para acercar o alejar en el teléfono.', centerTitle: 'Centrado automático:', centerText: 'La cámara vuelve al centro cuando el Sol principal sale de la pantalla.', cleanupTitle: 'Limpieza automática:', cleanupText: 'Los cuerpos a más de 5000px se eliminan.', modePlanet: '🪐 Modo: Lanzar PLANETA', modeSun: '☀️ Modo: Lanzar SOL', createSun: '☀️ Crear un SOL nuevo', createPlanet: '🪐 Crear PLANETA' },
+            fr: { title: 'Simulation spatiale', subtitle: 'La caméra suit automatiquement le Soleil principal | Les planètes lointaines sont supprimées', settings: 'Réglages', close: 'Fermer', language: 'Langue', reset: '🌌 Créer le système solaire', clear: '🗑️ Tout effacer', zoom: 'Zoom :', sound: 'Son immersif :', camera: 'Suivre le Soleil :', trails: 'Afficher les orbites :', vectors: 'Afficher les vecteurs de force et vitesse :', gravity: 'Constante gravitationnelle (G) :', suns: 'Soleils', planets: 'Planètes', culled: 'Supprimés', pinchTitle: 'Zoom à deux doigts :', pinchText: 'Utilisez deux doigts pour zoomer sur téléphone.', centerTitle: 'Centrage automatique :', centerText: 'La caméra se recentre quand le Soleil principal sort de l’écran.', cleanupTitle: 'Nettoyage automatique :', cleanupText: 'Les corps à plus de 5000px sont supprimés.', modePlanet: '🪐 Mode : Lancer une PLANÈTE', modeSun: '☀️ Mode : Lancer un SOLEIL', createSun: '☀️ Créer un SOLEIL', createPlanet: '🪐 Créer une PLANÈTE' },
+            ar: { title: 'محاكاة الفضاء', subtitle: 'تتبع الكاميرا الشمس الرئيسية تلقائيًا | تتم إزالة الكواكب البعيدة تلقائيًا', settings: 'الإعدادات', close: 'إغلاق', language: 'اللغة', reset: '🌌 إنشاء النظام الشمسي', clear: '🗑️ مسح الكل', zoom: 'التكبير:', sound: 'الصوت:', camera: 'تتبع الشمس:', trails: 'إظهار المدارات:', vectors: 'إظهار متجهات القوة والسرعة:', gravity: 'ثابت الجاذبية (G):', suns: 'الشموس', planets: 'الكواكب', culled: 'تمت الإزالة', pinchTitle: 'تكبير بإصبعين:', pinchText: 'استخدم إصبعين للتكبير أو التصغير على الهاتف.', centerTitle: 'توسيط تلقائي:', centerText: 'تعود الكاميرا إلى المنتصف عند خروج الشمس الرئيسية من الشاشة.', cleanupTitle: 'تنظيف تلقائي:', cleanupText: 'تتم إزالة الأجرام الأبعد من 5000px.', modePlanet: '🪐 الوضع: إطلاق كوكب', modeSun: '☀️ الوضع: إطلاق شمس', createSun: '☀️ إنشاء شمس جديدة', createPlanet: '🪐 إنشاء كوكب' },
+            bn: { title: 'মহাকাশ সিমুলেশন', subtitle: 'ক্যামেরা প্রধান সূর্যকে অনুসরণ করে | দূরের গ্রহ স্বয়ংক্রিয়ভাবে সরানো হয়', settings: 'সেটিংস', close: 'বন্ধ করুন', language: 'ভাষা', reset: '🌌 সৌরজগৎ তৈরি করুন', clear: '🗑️ সব মুছুন', zoom: 'জুম:', sound: 'শব্দ:', camera: 'সূর্য অনুসরণ করুন:', trails: 'কক্ষপথ দেখান:', vectors: 'বল ও বেগ ভেক্টর দেখান:', gravity: 'মহাকর্ষ ধ্রুবক (G):', suns: 'সূর্য', planets: 'গ্রহ', culled: 'সরানো হয়েছে', pinchTitle: 'পিঞ্চ জুম:', pinchText: 'ফোনে দুই আঙুল দিয়ে জুম করুন।', centerTitle: 'স্বয়ংক্রিয় কেন্দ্র:', centerText: 'প্রধান সূর্য পর্দার বাইরে গেলে ক্যামেরা কেন্দ্রে ফিরে আসে।', cleanupTitle: 'স্বয়ংক্রিয় পরিষ্কার:', cleanupText: '5000px-এর বেশি দূরের বস্তু সরানো হয়।', modePlanet: '🪐 মোড: গ্রহ নিক্ষেপ', modeSun: '☀️ মোড: সূর্য নিক্ষেপ', createSun: '☀️ নতুন সূর্য তৈরি করুন', createPlanet: '🪐 গ্রহ তৈরি করুন' },
+            pt: { title: 'Simulação espacial', subtitle: 'A câmera acompanha automaticamente o Sol principal | Planetas distantes são removidos', settings: 'Configurações', close: 'Fechar', language: 'Idioma', reset: '🌌 Criar sistema solar', clear: '🗑️ Limpar tudo', zoom: 'Zoom:', sound: 'Som da experiência:', camera: 'Acompanhar o Sol:', trails: 'Mostrar órbitas:', vectors: 'Mostrar vetores de força e velocidade:', gravity: 'Constante gravitacional (G):', suns: 'Sóis', planets: 'Planetas', culled: 'Removidos', pinchTitle: 'Zoom com dois dedos:', pinchText: 'Use dois dedos para ampliar ou reduzir no celular.', centerTitle: 'Centralização automática:', centerText: 'A câmera volta ao centro quando o Sol principal sai da tela.', cleanupTitle: 'Limpeza automática:', cleanupText: 'Corpos a mais de 5000px são removidos.', modePlanet: '🪐 Modo: Lançar PLANETA', modeSun: '☀️ Modo: Lançar SOL', createSun: '☀️ Criar novo SOL', createPlanet: '🪐 Criar PLANETA' },
+            ru: { title: 'Симуляция космоса', subtitle: 'Камера автоматически отслеживает главное Солнце | Далёкие планеты удаляются', settings: 'Настройки', close: 'Закрыть', language: 'Язык', reset: '🌌 Создать солнечную систему', clear: '🗑️ Очистить всё', zoom: 'Масштаб:', sound: 'Звук:', camera: 'Следить за Солнцем:', trails: 'Показывать орбиты:', vectors: 'Показывать векторы силы и скорости:', gravity: 'Гравитационная постоянная (G):', suns: 'Солнца', planets: 'Планеты', culled: 'Удалено', pinchTitle: 'Масштаб двумя пальцами:', pinchText: 'Используйте два пальца для масштабирования на телефоне.', centerTitle: 'Автоцентрирование:', centerText: 'Камера возвращается в центр, когда главное Солнце выходит за экран.', cleanupTitle: 'Автоочистка:', cleanupText: 'Тела дальше 5000px удаляются.', modePlanet: '🪐 Режим: Запустить ПЛАНЕТУ', modeSun: '☀️ Режим: Запустить СОЛНЦЕ', createSun: '☀️ Создать новое СОЛНЦЕ', createPlanet: '🪐 Создать ПЛАНЕТУ' },
+            ja: { title: '宇宙シミュレーション', subtitle: 'カメラは主星を自動追跡 | 遠く離れた惑星は自動的に削除されます', settings: '設定', close: '閉じる', language: '言語', reset: '🌌 太陽系を作成', clear: '🗑️ すべて消去', zoom: 'ズーム:', sound: 'サウンド:', camera: '太陽を追跡:', trails: '軌道を表示:', vectors: '力と速度のベクトルを表示:', gravity: '重力定数 (G):', suns: '太陽', planets: '惑星', culled: '削除済み', pinchTitle: 'ピンチズーム:', pinchText: 'スマートフォンでは2本指で拡大・縮小します。', centerTitle: '自動センター:', centerText: '主星が画面外に出るとカメラが中央に戻ります。', cleanupTitle: '自動整理:', cleanupText: '5000pxより遠い天体は削除されます。', modePlanet: '🪐 モード: 惑星を発射', modeSun: '☀️ モード: 太陽を発射', createSun: '☀️ 新しい太陽を作成', createPlanet: '🪐 惑星を作成' }
+        };
+
+        let currentLanguage = localStorage.getItem('spaceSimulationLanguage') || 'vi';
+
+        function applyLanguage(language) {
+            currentLanguage = translations[language] ? language : 'vi';
+            const text = translations[currentLanguage];
+            languageSelect.value = currentLanguage;
+            document.documentElement.lang = currentLanguage;
+            document.querySelectorAll('[data-i18n]').forEach(element => {
+                element.textContent = text[element.dataset.i18n];
+            });
+            spawnModeBtn.textContent = createMode === 'sun' ? text.createPlanet : text.createSun;
+            statusHint.textContent = createMode === 'sun' ? text.modeSun : text.modePlanet;
+            toggleText.textContent = dashboard.classList.contains('hidden') ? text.settings : text.close;
+            localStorage.setItem('spaceSimulationLanguage', currentLanguage);
+        }
+
+        languageSelect.addEventListener('change', event => applyLanguage(event.target.value));
+
+        // Sound Manager
+        // Mobile/iOS safe audio:
+        // - Mặc định tắt.
+        // - Audio được "unlock" bằng thao tác chạm của người dùng.
+        // - Background chạy loop khi bật switch.
+        class SoundFX {
+            constructor() {
+                this.sounds = {};
+
+                this.sounds.planet = this.createAudio('sounds/planet.mp3');
+                this.sounds.sun = this.createAudio('sounds/sun.mp3');
+                this.sounds.collision = this.createAudio('sounds/collision.mp3');
+                this.sounds.background = this.createAudio('sounds/background.mp3');
+
+                this.sounds.planet.volume = 0.4;
+                this.sounds.sun.volume = 0.5;
+                this.sounds.collision.volume = 0.5;
+
+                this.sounds.background.loop = true;
+                this.sounds.background.volume = 0.12;
+                this.sounds.background.setAttribute('playsinline', '');
+                this.sounds.background.playsInline = true;
+            }
+
+            createAudio(src) {
+                const audio = document.createElement('audio');
+                audio.src = src;
+                audio.preload = 'auto';
+                audio.setAttribute('playsinline', '');
+                audio.playsInline = true;
+                audio.setAttribute('webkit-playsinline', '');
+                return audio;
+            }
+
+            play(sound) {
+                if (!soundToggle.checked) return;
+
+                const audio = this.sounds[sound];
+                if (!audio) return;
+
+                audio.currentTime = 0;
+                audio.play().catch((error) => {
+                    console.warn('Không thể phát âm thanh:', sound, error);
+                });
+            }
+
+            playSpawn(isSun) {
+                this.play(isSun ? 'sun' : 'planet');
+            }
+
+            playCollision() {
+                this.play('collision');
+            }
+
+            enable() {
+                if (!soundToggle.checked) return;
+
+                const bg = this.sounds.background;
+
+                // Gọi trực tiếp trong event thao tác người dùng.
+                bg.volume = 0.12;
+
+                const promise = bg.play();
+
+                if (promise !== undefined) {
+                    promise.catch((error) => {
+                        console.warn('Background audio bị trình duyệt chặn:', error);
+
+                        // Thử lại sau một frame trong cùng chuỗi tương tác.
+                        setTimeout(() => {
+                            if (soundToggle.checked && bg.paused) {
+                                bg.play().catch(() => { });
+                            }
+                        }, 0);
+                    });
+                }
+            }
+
+            disable() {
+                Object.values(this.sounds).forEach(audio => {
+                    audio.pause();
+                    audio.currentTime = 0;
+                });
+            }
+        }
+
+        const audioFX = new SoundFX();
+
+        // Unlock audio trên mobile bằng lần chạm đầu tiên.
+        // Không tự bật âm thanh nếu người dùng chưa bật switch.
+        function unlockMobileAudio() {
+            if (!soundToggle.checked) return;
+
+            const bg = audioFX.sounds.background;
+            if (bg.paused) {
+                bg.play().catch(() => { });
+            }
+        }
+
+        // Audio toggle
+        // click được dùng cùng với change để đảm bảo thao tác bật âm là
+        // user gesture hợp lệ trên Safari/Chrome mobile.
+        soundToggle.addEventListener('click', () => {
+            if (soundToggle.checked) {
+                audioFX.enable();
+            } else {
+                audioFX.disable();
+            }
+        });
+
+        soundToggle.addEventListener('change', () => {
+            if (soundToggle.checked) {
+                audioFX.enable();
+            } else {
+                audioFX.disable();
+            }
+        });
+
+        // Nếu người dùng bật âm thanh trước đó bằng thao tác chạm,
+        // trình duyệt mobile sẽ có cơ hội unlock audio.
+        window.addEventListener('touchstart', unlockMobileAudio, { passive: true });
+        window.addEventListener('pointerdown', unlockMobileAudio, { passive: true });
+
+        audioFX.sounds.background.addEventListener('error', () => {
+            console.warn('Không tìm thấy hoặc không tải được: sounds/background.mp3');
+        });
+
+        // Toggle UI
+        toggleDashBtn.addEventListener('click', (e) => {
+            e.stopPropagation();
+            const isHidden = dashboard.classList.toggle('hidden');
+            toggleIcon.textContent = isHidden ? '⚙️' : '✖️';
+            applyLanguage(currentLanguage);
+        });
+
+        if (window.innerWidth < 600) {
+            dashboard.classList.add('hidden');
+            toggleIcon.textContent = '⚙️';
+            toggleText.textContent = 'Cài Đặt';
+        }
+
+        // Physical & Camera Constants
+        let G = 1.0;
+        let culledTotal = 0;
+        let zoomScale = 1.0;
+        const MIN_ZOOM = 0.15;
+        const MAX_ZOOM = 3.0;
+        const MAX_DIST_FROM_CENTER = 5000;
+
+        let cameraOffset = { x: 0, y: 0 };
+        let targetCameraOffset = { x: 0, y: 0 };
+        let createMode = 'planet';
+
+        let cssWidth = window.innerWidth;
+        let cssHeight = window.innerHeight;
+
+        function resizeCanvas() {
+            cssWidth = window.innerWidth;
+            cssHeight = window.innerHeight;
+            const dpr = window.devicePixelRatio || 1;
+
+            canvas.width = cssWidth * dpr;
+            canvas.height = cssHeight * dpr;
+            canvas.style.width = cssWidth + 'px';
+            canvas.style.height = cssHeight + 'px';
+        }
+        window.addEventListener('resize', resizeCanvas);
+        resizeCanvas();
+
+        let celestialBodies = [];
+
+        class Body {
+            constructor(x, y, vx, vy, mass, color, name = '', isSun = false) {
+                this.x = x;
+                this.y = y;
+                this.vx = vx;
+                this.vy = vy;
+                this.mass = mass;
+                this.isSun = isSun;
+                this.color = color;
+                this.name = name;
+
+                if (isSun) {
+                    this.radius = Math.max(16, Math.cbrt(mass) * 1.2);
+                } else {
+                    this.radius = Math.max(4, Math.cbrt(mass) * 2.0);
+                }
+
+                this.trail = [];
+                this.maxTrail = isSun ? 250 : 150;
+                this.fx = 0;
+                this.fy = 0;
+            }
+
+            draw() {
+                if (trailToggle.checked && this.trail.length > 1) {
+                    ctx.save();
+                    ctx.beginPath();
+                    ctx.moveTo(this.trail[0].x, this.trail[0].y);
+                    for (let i = 1; i < this.trail.length; i++) {
+                        ctx.lineTo(this.trail[i].x, this.trail[i].y);
+                    }
+                    ctx.strokeStyle = this.color;
+                    ctx.globalAlpha = this.isSun ? 0.6 : 0.35;
+                    ctx.lineWidth = (this.isSun ? 2.5 : 1.5) / zoomScale;
+                    ctx.stroke();
+                    ctx.restore();
+                }
+
+                ctx.save();
+                ctx.beginPath();
+                ctx.arc(this.x, this.y, this.radius, 0, Math.PI * 2);
+                ctx.fillStyle = this.color;
+                ctx.shadowColor = this.color;
+                ctx.shadowBlur = (this.isSun ? 30 : 10) / zoomScale;
+                ctx.fill();
+
+                if (this.name) {
+                    ctx.fillStyle = this.isSun ? '#fbbf24' : '#94a3b8';
+                    ctx.font = `${11 / zoomScale}px sans-serif`;
+                    ctx.textAlign = 'center';
+                    ctx.fillText(this.name, this.x, this.y - this.radius - (5 / zoomScale));
+                }
+                ctx.restore();
+            }
+
+            update(dt) {
+                const ax = this.fx / this.mass;
+                const ay = this.fy / this.mass;
+
+                this.vx += ax * dt;
+                this.vy += ay * dt;
+
+                this.x += this.vx * dt;
+                this.y += this.vy * dt;
+
+                this.trail.push({ x: this.x, y: this.y });
+                if (this.trail.length > this.maxTrail) {
+                    this.trail.shift();
+                }
+
+                this.fx = 0;
+                this.fy = 0;
+            }
+        }
+
+        function initSolarSystem() {
+            celestialBodies = [];
+            culledTotal = 0;
+            culledCount.textContent = 0;
+            cameraOffset = { x: 0, y: 0 };
+            targetCameraOffset = { x: 0, y: 0 };
+
+            const center = { x: cssWidth / 2, y: cssHeight / 2 };
+
+            const mainSun = new Body(center.x, center.y, 0, 0, 10000, '#fbbf24', 'Mặt Trời Tâm', true);
+            celestialBodies.push(mainSun);
+
+            const presets = [
+                { name: 'Thủy Tinh', dist: 90, mass: 3, color: '#94a3b8' },
+                { name: 'Kim Tinh', dist: 140, mass: 6, color: '#f59e0b' },
+                { name: 'Trái Đất', dist: 200, mass: 8, color: '#38bdf8' },
+                { name: 'Hỏa Tinh', dist: 270, mass: 5, color: '#ef4444' },
+                { name: 'Mộc Tinh', dist: 360, mass: 25, color: '#eab308' }
+            ];
+
+            presets.forEach(p => {
+                const v = Math.sqrt((G * mainSun.mass) / p.dist);
+                celestialBodies.push(new Body(
+                    center.x + p.dist,
+                    center.y,
+                    0,
+                    -v,
+                    p.mass,
+                    p.color,
+                    p.name,
+                    false
+                ));
+            });
+
+            updateStats();
+        }
+
+        function updateStats() {
+            const suns = celestialBodies.filter(b => b.isSun).length;
+            const planets = celestialBodies.filter(b => !b.isSun).length;
+            sunCount.textContent = suns;
+            planetCount.textContent = planets;
+        }
+
+        function getMainSun() {
+            const suns = celestialBodies.filter(b => b.isSun);
+            if (suns.length === 0) return null;
+            return suns.reduce((max, sun) => (sun.mass > max.mass ? sun : max), suns[0]);
+        }
+
+        function updateCameraTracking() {
+            if (!autoCamToggle.checked) return;
+
+            const mainSun = getMainSun();
+            if (!mainSun) return;
+
+            const screenCenterX = cssWidth / 2;
+            const screenCenterY = cssHeight / 2;
+
+            const sunScreenX = screenCenterX + (mainSun.x - screenCenterX + cameraOffset.x) * zoomScale;
+            const sunScreenY = screenCenterY + (mainSun.y - screenCenterY + cameraOffset.y) * zoomScale;
+
+            const margin = 60;
+            const isOutOfScreen = (
+                sunScreenX < margin ||
+                sunScreenX > cssWidth - margin ||
+                sunScreenY < margin ||
+                sunScreenY > cssHeight - margin
+            );
+
+            if (isOutOfScreen) {
+                targetCameraOffset.x = screenCenterX - mainSun.x;
+                targetCameraOffset.y = screenCenterY - mainSun.y;
+            }
+
+            cameraOffset.x += (targetCameraOffset.x - cameraOffset.x) * 0.05;
+            cameraOffset.y += (targetCameraOffset.y - cameraOffset.y) * 0.05;
+        }
+
+        function cullDistantBodies() {
+            const mainSun = getMainSun();
+            const refPoint = mainSun ? { x: mainSun.x, y: mainSun.y } : { x: cssWidth / 2, y: cssHeight / 2 };
+
+            for (let i = celestialBodies.length - 1; i >= 0; i--) {
+                const b = celestialBodies[i];
+                const dx = b.x - refPoint.x;
+                const dy = b.y - refPoint.y;
+                const dist = Math.sqrt(dx * dx + dy * dy);
+
+                if (dist > MAX_DIST_FROM_CENTER) {
+                    celestialBodies.splice(i, 1);
+                    culledTotal++;
+                    culledCount.textContent = culledTotal;
+                    updateStats();
+                }
+            }
+        }
+
+        function setZoom(newZoom) {
+            zoomScale = Math.max(MIN_ZOOM, Math.min(MAX_ZOOM, newZoom));
+            zoomVal.textContent = zoomScale.toFixed(2) + 'x';
+        }
+
+        canvas.addEventListener('wheel', (e) => {
+            e.preventDefault();
+            const zoomFactor = e.deltaY < 0 ? 1.1 : 0.9;
+            setZoom(zoomScale * zoomFactor);
+        }, { passive: false });
+
+        zoomInBtn.addEventListener('click', () => setZoom(zoomScale * 1.2));
+        zoomOutBtn.addEventListener('click', () => setZoom(zoomScale * 0.8));
+        zoomResetBtn.addEventListener('click', () => setZoom(1.0));
+
+        spawnModeBtn.addEventListener('click', () => {
+            if (createMode === 'planet') {
+                createMode = 'sun';
+                spawnModeBtn.style.background = '#f59e0b';
+            } else {
+                createMode = 'planet';
+                spawnModeBtn.style.background = '#8b5cf6';
+            }
+            applyLanguage(currentLanguage);
+        });
+
+        resetSystemBtn.addEventListener('click', initSolarSystem);
+        clearBtn.addEventListener('click', () => { celestialBodies = []; updateStats(); });
+
+        gSlider.addEventListener('input', (e) => {
+            G = parseFloat(e.target.value);
+            gVal.textContent = G.toFixed(1);
+        });
+
+        let isDragging = false;
+        let dragStartWorld = { x: 0, y: 0 };
+        let dragCurrentWorld = { x: 0, y: 0 };
+        let initialPinchDistance = null;
+        let initialZoomOnPinch = 1.0;
+
+        function screenToWorld(screenX, screenY) {
+            const cx = cssWidth / 2;
+            const cy = cssHeight / 2;
+            return {
+                x: cx + (screenX - cx) / zoomScale - cameraOffset.x,
+                y: cy + (screenY - cy) / zoomScale - cameraOffset.y
+            };
+        }
+
+        function getPinchDistance(e) {
+            const t1 = e.touches[0];
+            const t2 = e.touches[1];
+            return Math.hypot(t2.clientX - t1.clientX, t2.clientY - t1.clientY);
+        }
+
+        // Mouse Events
+        canvas.addEventListener('mousedown', (e) => {
+            if (e.target.closest('.dashboard') || e.target.closest('.toggle-dashboard-btn')) return;
+            isDragging = true;
+            dragStartWorld = screenToWorld(e.clientX, e.clientY);
+            dragCurrentWorld = dragStartWorld;
+        });
+
+        window.addEventListener('mousemove', (e) => {
+            if (isDragging) {
+                dragCurrentWorld = screenToWorld(e.clientX, e.clientY);
+            }
+        });
+
+        window.addEventListener('mouseup', () => {
+            if (isDragging) {
+                isDragging = false;
+                spawnBodyFromDrag();
+            }
+        });
+
+        // Touch Events
+        canvas.addEventListener('touchstart', (e) => {
+            if (e.target.closest('.dashboard') || e.target.closest('.toggle-dashboard-btn')) return;
+
+            if (e.touches.length === 1) {
+                isDragging = true;
+                dragStartWorld = screenToWorld(e.touches[0].clientX, e.touches[0].clientY);
+                dragCurrentWorld = dragStartWorld;
+            } else if (e.touches.length === 2) {
+                isDragging = false;
+                initialPinchDistance = getPinchDistance(e);
+                initialZoomOnPinch = zoomScale;
+            }
+        }, { passive: false });
+
+        window.addEventListener('touchmove', (e) => {
+            if (e.touches.length === 1 && isDragging) {
+                dragCurrentWorld = screenToWorld(e.touches[0].clientX, e.touches[0].clientY);
+            } else if (e.touches.length === 2 && initialPinchDistance) {
+                e.preventDefault();
+                const currentDist = getPinchDistance(e);
+                const factor = currentDist / initialPinchDistance;
+                setZoom(initialZoomOnPinch * factor);
+            }
+        }, { passive: false });
+
+        window.addEventListener('touchend', (e) => {
+            if (e.touches.length < 2) {
+                initialPinchDistance = null;
+            }
+            if (isDragging && e.touches.length === 0) {
+                isDragging = false;
+                spawnBodyFromDrag();
+            }
+        });
+
+        function spawnBodyFromDrag() {
+            const vx = (dragStartWorld.x - dragCurrentWorld.x) * 0.08;
+            const vy = (dragStartWorld.y - dragCurrentWorld.y) * 0.08;
+
+            const isSun = (createMode === 'sun');
+
+            if (isSun) {
+                celestialBodies.push(new Body(
+                    dragStartWorld.x, dragStartWorld.y,
+                    vx, vy,
+                    6000, '#f97316', 'Mặt Trời Phụ', true
+                ));
+            } else {
+                const randomColor = `hsl(${Math.random() * 360}, 80%, 65%)`;
+                celestialBodies.push(new Body(
+                    dragStartWorld.x, dragStartWorld.y,
+                    vx, vy,
+                    6, randomColor, 'Tự tạo', false
+                ));
+            }
+
+            // Phát âm thanh khi tạo thiên thể mới
+            audioFX.playSpawn(isSun);
+
+            updateStats();
+        }
+
+        function computeNBodyGravity() {
+            for (let i = 0; i < celestialBodies.length; i++) {
+                for (let j = i + 1; j < celestialBodies.length; j++) {
+                    const b1 = celestialBodies[i];
+                    const b2 = celestialBodies[j];
+
+                    const dx = b2.x - b1.x;
+                    const dy = b2.y - b1.y;
+                    const distSq = dx * dx + dy * dy;
+                    const dist = Math.sqrt(distSq);
+
+                    if (dist > 3) {
+                        const fMag = (G * b1.mass * b2.mass) / distSq;
+                        const fx = (dx / dist) * fMag;
+                        const fy = (dy / dist) * fMag;
+
+                        b1.fx += fx;
+                        b1.fy += fy;
+                        b2.fx -= fx;
+                        b2.fy -= fy;
+                    }
+                }
+            }
+        }
+
+        function handleCollisions() {
+            for (let i = celestialBodies.length - 1; i >= 0; i--) {
+                for (let j = i - 1; j >= 0; j--) {
+                    const b1 = celestialBodies[i];
+                    const b2 = celestialBodies[j];
+                    if (!b1 || !b2) continue;
+
+                    const dx = b2.x - b1.x;
+                    const dy = b2.y - b1.y;
+                    const dist = Math.sqrt(dx * dx + dy * dy);
+
+                    if (dist < (b1.radius + b2.radius) * 0.6) {
+                        let survivor = b1.mass >= b2.mass ? b1 : b2;
+                        let absorbed = b1.mass < b2.mass ? b1 : b2;
+
+                        survivor.vx = (survivor.mass * survivor.vx + absorbed.mass * absorbed.vx) / (survivor.mass + absorbed.mass);
+                        survivor.vy = (survivor.mass * survivor.vy + absorbed.mass * absorbed.vy) / (survivor.mass + absorbed.mass);
+
+                        // Phát âm thanh va chạm dựa trên khối lượng bị nuốt chửng
+                        audioFX.playCollision(absorbed.mass);
+
+                        survivor.mass += absorbed.mass;
+
+                        if (survivor.isSun) {
+                            survivor.radius = Math.max(16, Math.cbrt(survivor.mass) * 1.2);
+                        }
+
+                        const absorbedIndex = celestialBodies.indexOf(absorbed);
+                        if (absorbedIndex > -1) {
+                            celestialBodies.splice(absorbedIndex, 1);
+                        }
+
+                        updateStats();
+                        break;
+                    }
+                }
+            }
+        }
+
+        function drawVectors(b) {
+            if (!vectorToggle.checked) return;
+
+            const fMag = Math.sqrt(b.fx * b.fx + b.fy * b.fy);
+            if (fMag > 0) {
+                const fLen = Math.min(40, fMag * 0.8) / zoomScale;
+                ctx.beginPath();
+                ctx.moveTo(b.x, b.y);
+                ctx.lineTo(b.x + (b.fx / fMag) * fLen, b.y + (b.fy / fMag) * fLen);
+                ctx.strokeStyle = '#ef4444';
+                ctx.lineWidth = 2 / zoomScale;
+                ctx.stroke();
+            }
+
+            const vMag = Math.sqrt(b.vx * b.vx + b.vy * b.vy);
+            if (vMag > 0) {
+                const vLen = Math.min(45, vMag * 6) / zoomScale;
+                ctx.beginPath();
+                ctx.moveTo(b.x, b.y);
+                ctx.lineTo(b.x + (b.vx / vMag) * vLen, b.y + (b.vy / vMag) * vLen);
+                ctx.strokeStyle = '#4ade80';
+                ctx.lineWidth = 2 / zoomScale;
+                ctx.stroke();
+            }
+        }
+
+        applyLanguage(currentLanguage);
+        initSolarSystem();
+
+        function animate() {
+            const dt = 0.6;
+
+            computeNBodyGravity();
+            celestialBodies.forEach(b => b.update(dt));
+            handleCollisions();
+            updateCameraTracking();
+            cullDistantBodies();
+
+            const dpr = window.devicePixelRatio || 1;
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+            ctx.save();
+            ctx.scale(dpr, dpr);
+
+            const cx = cssWidth / 2;
+            const cy = cssHeight / 2;
+            ctx.translate(cx, cy);
+            ctx.scale(zoomScale, zoomScale);
+            ctx.translate(-cx + cameraOffset.x, -cy + cameraOffset.y);
+
+            celestialBodies.forEach(b => {
+                b.draw();
+                drawVectors(b);
+            });
+
+            if (isDragging) {
+                ctx.save();
+                ctx.beginPath();
+                ctx.moveTo(dragStartWorld.x, dragStartWorld.y);
+                ctx.lineTo(dragCurrentWorld.x, dragCurrentWorld.y);
+                ctx.strokeStyle = createMode === 'sun' ? '#f97316' : '#fbbf24';
+                ctx.lineWidth = 2.5 / zoomScale;
+                ctx.setLineDash([4 / zoomScale, 4 / zoomScale]);
+                ctx.stroke();
+
+                ctx.beginPath();
+                ctx.arc(dragStartWorld.x, dragStartWorld.y, 6 / zoomScale, 0, Math.PI * 2);
+                ctx.fillStyle = createMode === 'sun' ? '#f97316' : '#fbbf24';
+                ctx.fill();
+                ctx.restore();
+            }
+
+            ctx.restore();
+
+            requestAnimationFrame(animate);
+        }
+
+        requestAnimationFrame(animate);
+    </script>
+</body>
+
+</html>

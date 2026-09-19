@@ -90,6 +90,39 @@ const translations = {
         type: "Fintech Platform"
       }
     },
+    creative: {
+      title: "Phòng thí nghiệm sáng tạo",
+      subtitle: "Khi kỹ thuật gặp thẩm mỹ & trí tưởng tượng",
+      description: "Ngoài các dự án doanh nghiệp, tôi dành thời gian xây dựng các dự án trực quan hóa tương tác — nơi thuật toán, vật lý, đồ họa 3D và thẩm mỹ hội tụ. Đó là cách tôi giải tỏa căng thẳng, đồng thời rèn luyện tư duy giải quyết vấn đề dưới góc độ sáng tạo.",
+      openDemo: "Mở bản thử nghiệm",
+      newTab: "(tab mới)",
+      projects: {
+        gravity: {
+          title: "N-Body Gravitational Simulator",
+          type: "Physics Visualization · Canvas 2D",
+          description: "Mô phỏng hệ hấp dẫn N-thể với camera tự động theo dõi tâm, quỹ đạo vectơ, hiệu ứng âm thanh theo vật lý và 11 ngôn ngữ. Hệ sinh mặt trời mẫu, tự dọn dẹp thiên thể văng xa, và hỗ trợ kéo thả chụm/xòe trên mobile.",
+          tags: ["Canvas API", "Physics Engine", "Web Audio", "Mobile Touch"]
+        },
+        koi: {
+          title: "Zen Aquatic Ecosystem",
+          type: "Procedural Animation · WebGL + Canvas",
+          description: "Hồ cá Koi 40+ con với 6 giống khác nhau (Kohaku, Ogon, Sanke, Shiro Utsuri…), thuật toán Boids cho 2 đàn cá kim bay theo đàn, shader WebGL tạo hiệu ứng gợn sáng caustic dưới nước, và cánh hoa đào rơi tương tác gợn sóng.",
+          tags: ["WebGL Shader", "Boids Algorithm", "Inverse Kinematics", "Flocking AI"]
+        },
+        whale: {
+          title: "Blue Whale: 3D Geometric Blueprint",
+          type: "Low-Poly Modeling · Three.js",
+          description: "Mô hình 3D cá voi xanh được dựng bằng kỹ thuật bản vẽ kỹ thuật: lưới tam giác thấp, đỉnh vertex được chú giải S0/P1/D1/V1, kim tự tháp dựng hình S.ABCD và hệ trục tọa độ Wx-Wy-Wz phong cách nhà thiết kế. Hỗ trợ chế độ nét khung, đổ bóng và góc xoay tự do.",
+          tags: ["Three.js", "Axonometric Projection", "Vertex Annotation", "Wireframe CAD"]
+        },
+        gundam: {
+          title: "RX-78-2 Gundam: 3D Technical Drafting",
+          type: "Parametric CAD · Three.js Blueprint",
+          description: "Mô hình kỹ thuật Gundam RX-78-2 theo lối vẽ CAD: tách rời 12 cụm lắp ráp (head, torso, arms, legs, backpack), nổ lắp ráp (exploded view) bằng thanh trượt, 4 giao diện bản vẽ (blueprint cổ điển, chì graphite, cyber neon, trắng đảo), hệ điểm biến mất perspectivist và 4 góc chiếu nhanh.",
+          tags: ["Parametric Modeling", "Exploded Assembly", "Vanishing Point", "4 Themed Palettes"]
+        }
+      }
+    },
     contact: {
       title: "Liên hệ",
       subtitle: "Hãy liên hệ với tôi",
@@ -189,6 +222,39 @@ const translations = {
         title: "Paave.io - Investment Platform",
         description: "A premium fintech architecture blending real-market and simulated asset trading, designed to process high-frequency real-time market data streams.",
         type: "Fintech Platform"
+      }
+    },
+    creative: {
+      title: "Creative Lab",
+      subtitle: "Where engineering meets aesthetics & imagination",
+      description: "Beyond enterprise deliverables, I build interactive visualization studies — spaces where algorithms, physics, 3D graphics, and visual craft converge. A personal workshop to decompress while training problem-solving instincts through a more creative lens.",
+      openDemo: "Open interactive demo",
+      newTab: "(new tab)",
+      projects: {
+        gravity: {
+          title: "N-Body Gravitational Simulator",
+          type: "Physics Visualization · Canvas 2D",
+          description: "A real-time N-body gravity sandbox with auto-tracking sun camera, orbital trail vectors, physics-driven audio, and a 11-language UI. Ships with a preset solar system, auto-culling for distant bodies, and pinch-zoom / drag-to-shoot controls on touch devices.",
+          tags: ["Canvas API", "Physics Engine", "Web Audio", "Mobile Touch"]
+        },
+        koi: {
+          title: "Zen Aquatic Ecosystem",
+          type: "Procedural Animation · WebGL + Canvas",
+          description: "A living koi pond with 40+ fish across 6 varieties (Kohaku, Ogon, Sanke, Shiro Utsuri…), Boids flocking AI for two independent minnow schools, WebGL fragment shaders for volumetric caustic lighting, and falling peach petals that spawn ripples on contact.",
+          tags: ["WebGL Shader", "Boids Algorithm", "Inverse Kinematics", "Flocking AI"]
+        },
+        whale: {
+          title: "Blue Whale: 3D Geometric Blueprint",
+          type: "Low-Poly Modeling · Three.js",
+          description: "A blue whale reconstructed as a technical drafting study: low-poly triangular mesh with S0/P1/D1/V1 vertex callouts, construction pyramid S.ABCD plus Wx-Wy-Wz coordinate triad in classical draftsperson style. Toggles for wireframe, shaded facets, labels, and orbit camera.",
+          tags: ["Three.js", "Axonometric Projection", "Vertex Annotation", "Wireframe CAD"]
+        },
+        gundam: {
+          title: "RX-78-2 Gundam: 3D Technical Drafting",
+          type: "Parametric CAD · Three.js Blueprint",
+          description: "RX-78-2 Gundam modeled as a parametric CAD blueprint: 12 independently addressable assemblies, live exploded-view slider, four blueprint aesthetics (Classic Navy, Graphite Pencil, Cyber Neon Holo, Inverted White), perspective vanishing-point pyramid, and quick-view angle presets.",
+          tags: ["Parametric Modeling", "Exploded Assembly", "Vanishing Point", "4 Themed Palettes"]
+        }
       }
     },
     contact: {
@@ -319,6 +385,45 @@ export default function Home() {
       layout: 'lg:col-span-7 lg:col-start-3',
       gradient: 'from-white/[0.04] via-canvas-muted to-accent/15',
       variant: 'split' as const,
+    },
+  ] as const
+
+  const creativeItems = [
+    {
+      key: 'gravity',
+      slug: 'GRAVITY',
+      href: '/illustrator/space.html',
+      tags: t.creative.projects.gravity.tags,
+      layout: 'lg:col-span-7',
+      gradient: 'from-yellow-500/15 via-canvas-muted to-sky-400/10',
+      variant: 'hero' as const,
+    },
+    {
+      key: 'whale',
+      slug: 'WHALE',
+      href: '/illustrator/whale.html',
+      tags: t.creative.projects.whale.tags,
+      layout: 'lg:col-span-5 lg:col-start-1',
+      gradient: 'from-amber-50/10 via-canvas-muted to-stone-400/10',
+      variant: 'compact' as const,
+    },
+    {
+      key: 'koi',
+      slug: 'KOI',
+      href: '/illustrator/fish.html',
+      tags: t.creative.projects.koi.tags,
+      layout: 'lg:col-span-5 lg:col-start-8',
+      gradient: 'from-teal-400/15 via-canvas-muted to-rose-300/10',
+      variant: 'compact' as const,
+    },
+    {
+      key: 'gundam',
+      slug: 'GUNDAM',
+      href: '/illustrator/gundam.html',
+      tags: t.creative.projects.gundam.tags,
+      layout: 'lg:col-span-7 lg:col-start-3',
+      gradient: 'from-sky-400/20 via-canvas-muted to-cyan-500/10',
+      variant: 'hero' as const,
     },
   ] as const
 
@@ -687,11 +792,187 @@ export default function Home() {
         </div>
       </section>
 
+      {/* Creative Lab Section */}
+      <section className="py-24 md:py-32 lg:py-40 border-t border-white/[0.04]">
+        <div className="mx-auto w-full max-w-[1400px] px-6 md:px-12 lg:px-20">
+          <div className="reveal mb-16 md:mb-24 flex flex-col md:flex-row md:items-end md:justify-between gap-6">
+            <div>
+              <p className="section-label mb-4">05</p>
+              <h2 className="section-title">{t.creative.title}</h2>
+            </div>
+            <p className="font-display text-xs uppercase tracking-[0.2em] text-ink-faint max-w-xs">
+              {language === 'vi' ? '4 dự án · Canvas & Three.js' : '4 studies · Canvas & Three.js'}
+            </p>
+          </div>
+
+          <div className="reveal reveal-delay-1 mb-16 max-w-3xl">
+            <h3 className="font-display text-2xl md:text-3xl font-bold text-ink tracking-tight mb-5">
+              {t.creative.subtitle}
+            </h3>
+            <p className="text-sm md:text-[15px] text-ink-muted leading-[1.9] font-light">
+              {t.creative.description}
+            </p>
+          </div>
+
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 md:gap-6">
+            {/* ==== Gravity (Hero 7 col) ==== */}
+            <a
+              href="/illustrator/space.html"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="reveal glass-panel-hover group overflow-hidden col-span-full lg:col-span-7 block"
+            >
+              <div className="relative h-60 md:h-72 overflow-hidden">
+                <div className="absolute inset-0 bg-gradient-to-br from-yellow-500/15 via-canvas-muted to-sky-400/10 transition-transform duration-700 group-hover:scale-105" />
+                <div className="absolute inset-0 flex items-end p-8 md:p-10">
+                  <span className="font-display text-6xl md:text-7xl font-extrabold text-white/[0.07] tracking-tighter">GRAVITY</span>
+                </div>
+                <div className="absolute top-6 right-6 flex items-center gap-2">
+                  <span className="tag-chip-accent text-[10px]">{t.creative.projects.gravity.type}</span>
+                  <span className="font-display text-[10px] uppercase tracking-widest text-ink-faint border border-white/[0.06] px-2 py-1 rounded">
+                    ↗ {language === 'vi' ? 'Tab mới' : 'New tab'}
+                  </span>
+                </div>
+              </div>
+              <div className="p-8 md:p-10">
+                <h3 className="font-display text-xl md:text-2xl font-bold text-ink mb-4 tracking-tight group-hover:text-accent-light transition-colors duration-300">
+                  {t.creative.projects.gravity.title}
+                </h3>
+                <p className="text-sm text-ink-muted leading-[1.85] font-light mb-6 max-w-lg">
+                  {t.creative.projects.gravity.description}
+                </p>
+                <div className="flex flex-wrap gap-2 mb-6">
+                  {t.creative.projects.gravity.tags.map((tag) => (
+                    <span key={tag} className="tag-chip">{tag}</span>
+                  ))}
+                </div>
+                <div className="flex items-center gap-2 text-accent group-hover:gap-3 transition-all duration-300">
+                  <span className="font-display text-xs font-semibold uppercase tracking-widest">
+                    {t.creative.openDemo} <span className="text-ink-faint font-normal normal-case">{t.creative.newTab}</span>
+                  </span>
+                  <span>→</span>
+                </div>
+              </div>
+            </a>
+
+            {/* ==== Whale (Compact 5 col, start 1) ==== */}
+            <a
+              href="/illustrator/whale.html"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="reveal reveal-delay-1 glass-panel-hover group overflow-hidden col-span-full lg:col-span-5 lg:col-start-1 block"
+            >
+              <div className="relative h-48 overflow-hidden">
+                <div className="absolute inset-0 bg-gradient-to-tr from-amber-50/10 via-canvas-muted to-stone-400/10 transition-transform duration-700 group-hover:scale-105" />
+                <div className="absolute inset-0 flex items-end p-8">
+                  <span className="font-display text-5xl font-extrabold text-white/[0.07] tracking-tighter">WHALE</span>
+                </div>
+              </div>
+              <div className="p-8 md:p-10">
+                <span className="tag-chip-accent text-[10px] mb-4 inline-flex">{t.creative.projects.whale.type}</span>
+                <h3 className="font-display text-xl font-bold text-ink mb-4 tracking-tight group-hover:text-signal transition-colors duration-300">
+                  {t.creative.projects.whale.title}
+                </h3>
+                <p className="text-sm text-ink-muted leading-[1.85] font-light mb-6">
+                  {t.creative.projects.whale.description}
+                </p>
+                <div className="flex flex-wrap gap-2 mb-6">
+                  {t.creative.projects.whale.tags.map((tag) => (
+                    <span key={tag} className="tag-chip">{tag}</span>
+                  ))}
+                </div>
+                <div className="flex items-center gap-2 text-signal/80 group-hover:gap-3 transition-all duration-300">
+                  <span className="font-display text-xs font-semibold uppercase tracking-widest">
+                    {t.creative.openDemo}
+                  </span>
+                  <span>→</span>
+                </div>
+              </div>
+            </a>
+
+            {/* ==== Koi (Compact 5 col, start 8) ==== */}
+            <a
+              href="/illustrator/fish.html"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="reveal reveal-delay-2 glass-panel-hover group overflow-hidden col-span-full lg:col-span-5 lg:col-start-8 block"
+            >
+              <div className="relative h-48 overflow-hidden">
+                <div className="absolute inset-0 bg-gradient-to-tr from-teal-400/15 via-canvas-muted to-rose-300/10 transition-transform duration-700 group-hover:scale-105" />
+                <div className="absolute inset-0 flex items-end p-8">
+                  <span className="font-display text-5xl font-extrabold text-white/[0.07] tracking-tighter">KOI</span>
+                </div>
+              </div>
+              <div className="p-8 md:p-10">
+                <span className="tag-chip-accent text-[10px] mb-4 inline-flex">{t.creative.projects.koi.type}</span>
+                <h3 className="font-display text-xl font-bold text-ink mb-4 tracking-tight group-hover:text-signal transition-colors duration-300">
+                  {t.creative.projects.koi.title}
+                </h3>
+                <p className="text-sm text-ink-muted leading-[1.85] font-light mb-6">
+                  {t.creative.projects.koi.description}
+                </p>
+                <div className="flex flex-wrap gap-2 mb-6">
+                  {t.creative.projects.koi.tags.map((tag) => (
+                    <span key={tag} className="tag-chip">{tag}</span>
+                  ))}
+                </div>
+                <div className="flex items-center gap-2 text-signal/80 group-hover:gap-3 transition-all duration-300">
+                  <span className="font-display text-xs font-semibold uppercase tracking-widest">
+                    {t.creative.openDemo}
+                  </span>
+                  <span>→</span>
+                </div>
+              </div>
+            </a>
+
+            {/* ==== Gundam (Hero 7 col, start 3) ==== */}
+            <a
+              href="/illustrator/gundam.html"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="reveal reveal-delay-3 glass-panel-hover group overflow-hidden col-span-full lg:col-span-7 lg:col-start-3 block"
+            >
+              <div className="relative h-60 md:h-72 overflow-hidden">
+                <div className="absolute inset-0 bg-gradient-to-br from-sky-400/20 via-canvas-muted to-cyan-500/10 transition-transform duration-700 group-hover:scale-105" />
+                <div className="absolute inset-0 flex items-end p-8 md:p-10">
+                  <span className="font-display text-6xl md:text-7xl font-extrabold text-white/[0.07] tracking-tighter">GUNDAM</span>
+                </div>
+                <div className="absolute top-6 right-6 flex items-center gap-2">
+                  <span className="tag-chip-accent text-[10px]">{t.creative.projects.gundam.type}</span>
+                  <span className="font-display text-[10px] uppercase tracking-widest text-ink-faint border border-white/[0.06] px-2 py-1 rounded">
+                    ↗ {language === 'vi' ? 'Tab mới' : 'New tab'}
+                  </span>
+                </div>
+              </div>
+              <div className="p-8 md:p-10">
+                <h3 className="font-display text-xl md:text-2xl font-bold text-ink mb-4 tracking-tight group-hover:text-accent-light transition-colors duration-300">
+                  {t.creative.projects.gundam.title}
+                </h3>
+                <p className="text-sm text-ink-muted leading-[1.85] font-light mb-6 max-w-lg">
+                  {t.creative.projects.gundam.description}
+                </p>
+                <div className="flex flex-wrap gap-2 mb-6">
+                  {t.creative.projects.gundam.tags.map((tag) => (
+                    <span key={tag} className="tag-chip">{tag}</span>
+                  ))}
+                </div>
+                <div className="flex items-center gap-2 text-accent group-hover:gap-3 transition-all duration-300">
+                  <span className="font-display text-xs font-semibold uppercase tracking-widest">
+                    {t.creative.openDemo} <span className="text-ink-faint font-normal normal-case">{t.creative.newTab}</span>
+                  </span>
+                  <span>→</span>
+                </div>
+              </div>
+            </a>
+          </div>
+        </div>
+      </section>
+
       {/* Contact Section */}
-      <section id="contact" className="py-24 md:py-32 lg:py-40 border-t border-white/[0.04]">
+      <section id="contact" className="py-24 md:py-32 lg:py-40 bg-canvas-elevated/50 border-t border-white/[0.04]">
         <div className="mx-auto w-full max-w-[1400px] px-6 md:px-12 lg:px-20">
           <div className="reveal mb-16 md:mb-24">
-            <p className="section-label mb-4">05</p>
+            <p className="section-label mb-4">06</p>
             <h2 className="section-title">{t.contact.title}</h2>
           </div>
 

@@ -1,0 +1,989 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Hồ Cá Koi & 2 Đàn Cá Kim Tách Biệt</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        html, body {
+            width: 100%;
+            height: 100%;
+            overflow: hidden;
+            background-color: #55acb0;
+            touch-action: none;
+        }
+        #webglCanvas {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 1;
+        }
+        #pondCanvas {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 2;
+            pointer-events: auto;
+        }
+    </style>
+</head>
+<body>
+
+<canvas id="webglCanvas"></canvas>
+<canvas id="pondCanvas"></canvas>
+
+<script>
+/* ==========================================
+   1. KHỞI TẠO NỀN NƯỚC HỒ WEBGL
+   ========================================== */
+const glCanvas = document.getElementById('webglCanvas');
+const gl = glCanvas.getContext('webgl', { antialias: true, alpha: false });
+
+const vsSource = `
+    attribute vec2 a_position;
+    varying vec2 v_uv;
+    void main() {
+        v_uv = a_position * 0.5 + 0.5;
+        gl_Position = vec4(a_position, 0.0, 1.0);
+    }
+`;
+
+const fsSource = `
+    #ifdef GL_ES
+    precision highp float;
+    #endif
+
+    uniform float u_time;
+    uniform vec2 u_resolution;
+    varying vec2 v_uv;
+
+    const vec3 WATER_DEEP    = vec3(0.38, 0.68, 0.71); 
+    const vec3 WATER_BASE    = vec3(0.56, 0.83, 0.84); 
+    const vec3 WATER_LIGHT   = vec3(0.74, 0.93, 0.92); 
+    const vec3 CAUSTIC_BRIGHT= vec3(0.96, 1.00, 0.98); 
+
+    const mat2 rot1 = mat2(0.80,  0.60, -0.60,  0.80);
+    const mat2 rot2 = mat2(0.50, -0.87,  0.87,  0.50);
+
+    float caustics(vec2 p, float t) {
+        vec2 q = p * 5.2;
+        float speed = t * 0.28;
+        
+        vec2 v1 = rot1 * q + vec2(speed * 0.35, speed * 0.25);
+        float c1 = sin(v1.x + sin(v1.y + speed));
+        
+        vec2 v2 = rot2 * (q * 1.3) - vec2(speed * 0.25, speed * 0.45);
+        float c2 = sin(v2.x + cos(v2.y - speed * 0.7));
+        
+        vec2 v3 = rot1 * (q * 1.8) + vec2(speed * 0.15, -speed * 0.25);
+        float c3 = cos(v3.x * 0.75 + v3.y);
+        
+        float c = (c1 + c2 + c3) * 0.333;
+        c = abs(c);
+        return pow(1.0 - c, 2.6);
+    }
+
+    void main() {
+        vec2 uv = v_uv;
+        vec2 aspectUV = uv;
+        aspectUV.x *= u_resolution.x / u_resolution.y;
+
+        float time = u_time * 0.6;
+
+        float c1 = caustics(aspectUV, time);
+        float c2 = caustics(aspectUV * 1.35 + vec2(0.4, 0.15), time * 0.75);
+        float causticPattern = max(c1, c2 * 0.68);
+
+        float depthGradient = length(uv - vec2(0.5, 0.45));
+        vec3 waterColor = mix(WATER_LIGHT, WATER_BASE, smoothstep(0.05, 0.6, depthGradient));
+        waterColor = mix(waterColor, WATER_DEEP, smoothstep(0.35, 0.9, depthGradient));
+
+        vec3 finalColor = mix(waterColor, CAUSTIC_BRIGHT, causticPattern * 0.45);
+
+        gl_FragColor = vec4(finalColor, 1.0);
+    }
+`;
+
+function createShader(gl, type, source) {
+    const shader = gl.createShader(type);
+    gl.shaderSource(shader, source);
+    gl.compileShader(shader);
+    if (!gl.getShaderParameter(shader, gl.COMPILE_STATUS)) {
+        console.error(gl.getShaderInfoLog(shader));
+        gl.deleteShader(shader);
+        return null;
+    }
+    return shader;
+}
+
+const vs = createShader(gl, gl.VERTEX_SHADER, vsSource);
+const fs = createShader(gl, gl.FRAGMENT_SHADER, fsSource);
+const program = gl.createProgram();
+gl.attachShader(program, vs);
+gl.attachShader(program, fs);
+gl.linkProgram(program);
+gl.useProgram(program);
+
+const positionBuffer = gl.createBuffer();
+gl.bindBuffer(gl.ARRAY_BUFFER, positionBuffer);
+gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([
+    -1.0, -1.0,  1.0, -1.0, -1.0,  1.0,
+    -1.0,  1.0,  1.0, -1.0,  1.0,  1.0,
+]), gl.STATIC_DRAW);
+
+const posAttr = gl.getAttribLocation(program, "a_position");
+gl.enableVertexAttribArray(posAttr);
+gl.vertexAttribPointer(posAttr, 2, gl.FLOAT, false, 0, 0);
+
+const uTimeLoc = gl.getUniformLocation(program, "u_time");
+const uResLoc = gl.getUniformLocation(program, "u_resolution");
+
+
+/* ==========================================
+   2. CANVAS 2D: CẢNH QUAN & TƯƠNG TÁC
+   ========================================== */
+const canvas = document.getElementById("pondCanvas");
+const ctx = canvas.getContext("2d");
+let W = 0, H = 0;
+let DPR = Math.min(window.devicePixelRatio || 1, 2);
+
+function resizeCanvas() {
+    W = window.innerWidth;
+    H = window.innerHeight;
+
+    glCanvas.width = W * DPR;
+    glCanvas.height = H * DPR;
+    gl.viewport(0, 0, glCanvas.width, glCanvas.height);
+
+    canvas.width = W * DPR;
+    canvas.height = H * DPR;
+    canvas.style.width = W + "px";
+    canvas.style.height = H + "px";
+    ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
+}
+window.addEventListener("resize", resizeCanvas);
+resizeCanvas();
+
+function clamp(v, min, max) { return Math.max(min, Math.min(max, v)); }
+function lerp(a, b, t) { return a + (b - a) * t; }
+function angleDifference(a, b) {
+    let d = b - a;
+    while (d > Math.PI) d -= Math.PI * 2;
+    while (d < -Math.PI) d += Math.PI * 2;
+    return d;
+}
+function random(min, max) { return min + Math.random() * (max - min); }
+
+// Tương tác chuột / Cảm ứng
+const pointer = { x: -1000, y: -1000, active: false };
+window.addEventListener("pointermove", e => { pointer.x = e.clientX; pointer.y = e.clientY; pointer.active = true; });
+window.addEventListener("pointerleave", () => { pointer.active = false; });
+window.addEventListener("pointerdown", e => {
+    pointer.x = e.clientX; pointer.y = e.clientY; pointer.active = true;
+    createRipple(pointer.x, pointer.y, true);
+});
+
+// Gợn sóng
+const ripples = [];
+class Ripple {
+    constructor(x, y, strong = false) {
+        this.x = x; this.y = y; this.radius = 2;
+        this.maxRadius = strong ? random(80, 120) : random(40, 75);
+        this.alpha = strong ? 0.65 : 0.3;
+        this.speed = strong ? random(1.2, 1.8) : random(0.6, 1.1);
+    }
+    update() { this.radius += this.speed; this.alpha *= 0.985; }
+    draw() {
+        if (this.alpha <= 0.01) return;
+        ctx.save();
+        ctx.beginPath();
+        ctx.arc(this.x, this.y, this.radius, 0, Math.PI * 2);
+        ctx.strokeStyle = `rgba(255,255,255,${this.alpha})`;
+        ctx.lineWidth = 1.3;
+        ctx.stroke();
+        ctx.restore();
+    }
+}
+function createRipple(x, y, strong = false) { ripples.push(new Ripple(x, y, strong)); }
+
+// Cánh hoa đào
+const petals = [];
+class Petal {
+    constructor() { this.reset(true); }
+    reset(randomY = false) {
+        this.x = random(0, W);
+        this.y = randomY ? random(0, H) : -20;
+        this.size = random(6, 10);
+        this.angle = random(0, Math.PI * 2);
+        this.vx = random(0.1, 0.4);
+        this.vy = random(0.2, 0.5);
+        this.vRot = random(-0.01, 0.01);
+        this.opacity = random(0.6, 0.85);
+    }
+    update() {
+        this.x += this.vx + Math.sin(this.y * 0.01) * 0.15;
+        this.y += this.vy;
+        this.angle += this.vRot;
+        if (this.y > H + 20 || this.x > W + 20) this.reset(false);
+    }
+    draw() {
+        ctx.save();
+        ctx.translate(this.x, this.y);
+        ctx.rotate(this.angle);
+        ctx.beginPath();
+        ctx.moveTo(0, -this.size * 0.6);
+        ctx.bezierCurveTo(this.size * 0.6, -this.size * 0.6, this.size * 0.7, this.size * 0.5, 0, this.size);
+        ctx.bezierCurveTo(-this.size * 0.7, this.size * 0.5, -this.size * 0.6, -this.size * 0.6, 0, -this.size * 0.6);
+        ctx.fillStyle = `rgba(255, 205, 215, ${this.opacity})`;
+        ctx.fill();
+        ctx.restore();
+    }
+}
+for (let i = 0; i < 16; i++) petals.push(new Petal());
+
+// Bờ đá
+function drawRocks() {
+    drawRockCluster([-20, -20], [
+        { x: 30, y: 30, r: 75 },
+        { x: 110, y: 20, r: 50 },
+        { x: 10, y: 110, r: 55 },
+        { x: 75, y: 90, r: 40 }
+    ]);
+    drawRockCluster([-20, H + 20], [
+        { x: 30, y: -40, r: 85 },
+        { x: 120, y: -20, r: 60 },
+        { x: 180, y: 10, r: 45 },
+        { x: 50, y: -120, r: 65 }
+    ]);
+}
+
+function drawRockCluster(base, rocks) {
+    ctx.save();
+    ctx.translate(base[0], base[1]);
+    rocks.forEach(rk => {
+        ctx.beginPath();
+        ctx.arc(rk.x + 8, rk.y + 8, rk.r, 0, Math.PI * 2);
+        ctx.fillStyle = "rgba(10, 30, 35, 0.35)";
+        ctx.fill();
+
+        let grad = ctx.createRadialGradient(rk.x - rk.r * 0.3, rk.y - rk.r * 0.3, rk.r * 0.1, rk.x, rk.y, rk.r);
+        grad.addColorStop(0, "#a3adac");
+        grad.addColorStop(0.5, "#6b7777");
+        grad.addColorStop(1, "#3c4848");
+
+        ctx.beginPath();
+        ctx.arc(rk.x, rk.y, rk.r, 0, Math.PI * 2);
+        ctx.fillStyle = grad;
+        ctx.fill();
+
+        ctx.beginPath();
+        ctx.arc(rk.x - rk.r * 0.2, rk.y - rk.r * 0.2, rk.r * 0.6, 0, Math.PI * 2);
+        ctx.fillStyle = "rgba(75, 115, 60, 0.45)";
+        ctx.fill();
+    });
+    ctx.restore();
+}
+
+// Hoa súng
+function drawBotanicals(time) {
+    drawLilyPadCluster(50, 45, 0.95, time);
+    drawWaterLily(95, 80, 0.9);
+    drawLilyPadCluster(W - 60, H - 50, 1.1, time + 2);
+    drawWaterLily(W - 40, H - 40, 0.85);
+}
+
+function drawLilyPadCluster(cx, cy, scale, time) {
+    const pads = [
+        { x: -35, y: -20, r: 42, rot: 0.2 },
+        { x: 30, y: -30, r: 50, rot: 2.1 },
+        { x: 25, y: 35, r: 46, rot: 4.1 },
+        { x: -40, y: 30, r: 38, rot: 1.2 }
+    ];
+
+    ctx.save();
+    ctx.translate(cx, cy);
+    ctx.scale(scale, scale);
+
+    pads.forEach((p, idx) => {
+        let wave = Math.sin(time * 0.001 + idx) * 0.03;
+        ctx.save();
+        ctx.translate(p.x, p.y);
+        ctx.rotate(p.rot + wave);
+
+        ctx.beginPath();
+        ctx.arc(5, 6, p.r, 0, Math.PI * 2);
+        ctx.fillStyle = "rgba(15, 45, 40, 0.22)";
+        ctx.fill();
+
+        let g = ctx.createRadialGradient(0, 0, 2, 0, 0, p.r);
+        g.addColorStop(0, "#73c47e");
+        g.addColorStop(0.7, "#428a4d");
+        g.addColorStop(1, "#295b32");
+
+        ctx.beginPath();
+        ctx.arc(0, 0, p.r, 0.2, Math.PI * 1.95);
+        ctx.lineTo(0, 0);
+        ctx.closePath();
+        ctx.fillStyle = g;
+        ctx.fill();
+
+        ctx.strokeStyle = "rgba(160, 225, 170, 0.35)";
+        ctx.lineWidth = 1.2;
+        for (let a = 0; a < Math.PI * 2; a += Math.PI / 4) {
+            ctx.beginPath();
+            ctx.moveTo(0, 0);
+            ctx.lineTo(Math.cos(a) * p.r * 0.9, Math.sin(a) * p.r * 0.9);
+            ctx.stroke();
+        }
+        ctx.restore();
+    });
+    ctx.restore();
+}
+
+function drawWaterLily(x, y, scale) {
+    ctx.save();
+    ctx.translate(x, y);
+    ctx.scale(scale, scale);
+
+    const layers = [
+        { count: 12, r: 28, color: "rgba(255, 235, 240, 0.95)" },
+        { count: 10, r: 21, color: "rgba(255, 248, 250, 0.98)" },
+        { count: 8,  r: 14, color: "#ffffff" }
+    ];
+
+    layers.forEach(layer => {
+        for (let i = 0; i < layer.count; i++) {
+            let angle = (i * Math.PI * 2) / layer.count;
+            ctx.save();
+            ctx.rotate(angle);
+            ctx.beginPath();
+            ctx.moveTo(0, 0);
+            ctx.quadraticCurveTo(6, -layer.r * 0.6, 0, -layer.r);
+            ctx.quadraticCurveTo(-6, -layer.r * 0.6, 0, 0);
+            ctx.fillStyle = layer.color;
+            ctx.fill();
+            ctx.restore();
+        }
+    });
+
+    ctx.beginPath();
+    ctx.arc(0, 0, 7, 0, Math.PI * 2);
+    ctx.fillStyle = "#f3b923";
+    ctx.fill();
+    ctx.restore();
+}
+
+
+/* ==========================================
+   3. LỚP CÁ KIM (MINNOW) FLOCKING
+   ========================================== */
+class Minnow {
+    constructor(x, y) {
+        this.x = x;
+        this.y = y;
+        this.vx = random(-1, 1);
+        this.vy = random(-1, 1);
+        this.angle = Math.atan2(this.vy, this.vx);
+        this.length = random(14, 19);
+        this.maxSpeed = random(2.2, 3.2);
+        this.minSpeed = 1.0;
+        this.maxForce = 0.12;
+        this.phase = random(0, Math.PI * 2);
+        this.color = Math.random() > 0.4 ? "rgba(255, 175, 140, 0.9)" : "rgba(255, 240, 200, 0.95)";
+    }
+
+    flock(minnows, kois) {
+        let sepX = 0, sepY = 0, sepCount = 0;
+        let aliX = 0, aliY = 0, aliCount = 0;
+        let cohX = 0, cohY = 0, cohCount = 0;
+
+        const perceptionRadius = 70;
+        const separationDistance = 22;
+
+        for (let other of minnows) {
+            if (other === this) continue;
+            let d = Math.hypot(other.x - this.x, other.y - this.y);
+
+            if (d < perceptionRadius) {
+                if (d < separationDistance && d > 0) {
+                    sepX += (this.x - other.x) / d;
+                    sepY += (this.y - other.y) / d;
+                    sepCount++;
+                }
+                aliX += other.vx;
+                aliY += other.vy;
+                aliCount++;
+
+                cohX += other.x;
+                cohY += other.y;
+                cohCount++;
+            }
+        }
+
+        let fx = 0, fy = 0;
+
+        if (sepCount > 0) {
+            sepX /= sepCount; sepY /= sepCount;
+            fx += sepX * 1.8; fy += sepY * 1.8;
+        }
+
+        if (aliCount > 0) {
+            aliX /= aliCount; aliY /= aliCount;
+            fx += (aliX - this.vx) * 0.5;
+            fy += (aliY - this.vy) * 0.5;
+        }
+
+        if (cohCount > 0) {
+            cohX /= cohCount; cohY /= cohCount;
+            let seekX = cohX - this.x;
+            let seekY = cohY - this.y;
+            fx += seekX * 0.02;
+            fy += seekY * 0.02;
+        }
+
+        kois.forEach(koi => {
+            const head = koi.nodes[0];
+            let dHead = Math.hypot(head.x - this.x, head.y - this.y);
+            const avoidDist = 90 * koi.scale;
+
+            if (dHead < avoidDist) {
+                let force = (avoidDist - dHead) / avoidDist;
+                fx += (this.x - head.x) * force * 3.5;
+                fy += (this.y - head.y) * force * 3.5;
+            }
+        });
+
+        if (pointer.active) {
+            let dPointer = Math.hypot(pointer.x - this.x, pointer.y - this.y);
+            const pointerAvoidDist = 110;
+            if (dPointer < pointerAvoidDist) {
+                let force = (pointerAvoidDist - dPointer) / pointerAvoidDist;
+                fx += (this.x - pointer.x) * force * 4.5;
+                fy += (this.y - pointer.y) * force * 4.5;
+            }
+        }
+
+        const margin = 45;
+        if (this.x < margin) fx += (margin - this.x) * 0.1;
+        if (this.x > W - margin) fx -= (this.x - (W - margin)) * 0.1;
+        if (this.y < margin) fy += (margin - this.y) * 0.1;
+        if (this.y > H - margin) fy -= (this.y - (H - margin)) * 0.1;
+
+        this.vx += clamp(fx, -this.maxForce, this.maxForce);
+        this.vy += clamp(fy, -this.maxForce, this.maxForce);
+    }
+
+    update() {
+        let speed = Math.hypot(this.vx, this.vy);
+        speed = clamp(speed, this.minSpeed, this.maxSpeed);
+
+        this.angle = Math.atan2(this.vy, this.vx);
+        this.vx = Math.cos(this.angle) * speed;
+        this.vy = Math.sin(this.angle) * speed;
+
+        this.x += this.vx;
+        this.y += this.vy;
+
+        this.phase += 0.25;
+    }
+
+    draw() {
+        const shadowOffset = 5;
+
+        // Bóng đổ dưới đáy
+        ctx.save();
+        ctx.translate(this.x + shadowOffset, this.y + shadowOffset);
+        ctx.rotate(this.angle);
+        ctx.beginPath();
+        ctx.ellipse(0, 0, this.length * 0.5, 2, 0, 0, Math.PI * 2);
+        ctx.fillStyle = "rgba(35,95,105,0.18)";
+        ctx.fill();
+        ctx.restore();
+
+        // Vẽ thân & đuôi cá kim
+        ctx.save();
+        ctx.translate(this.x, this.y);
+        ctx.rotate(this.angle);
+
+        const tailWiggle = Math.sin(this.phase) * 2.5;
+
+        // Thân cá
+        ctx.beginPath();
+        ctx.ellipse(0, 0, this.length * 0.5, 2.3, 0, 0, Math.PI * 2);
+        ctx.fillStyle = this.color;
+        ctx.fill();
+
+        // Đuôi vẫy
+        ctx.beginPath();
+        ctx.moveTo(-this.length * 0.45, 0);
+        ctx.lineTo(-this.length * 0.5 - 5, -3 + tailWiggle);
+        ctx.lineTo(-this.length * 0.5 - 5, 3 + tailWiggle);
+        ctx.closePath();
+        ctx.fillStyle = this.color;
+        ctx.fill();
+
+        ctx.restore();
+    }
+}
+
+// Khởi tạo 2 đàn cá kim độc lập
+const minnowsA = []; // Đàn cá kim 1
+const minnowsB = []; // Đàn cá kim 2
+
+for (let i = 0; i < 22; i++) {
+    const mA = new Minnow(random(W * 0.2, W * 0.4), random(H * 0.2, H * 0.4));
+    mA.color = "rgba(180, 240, 255, 0.95)"; // Đàn 1: Bạch kim ánh xanh
+    minnowsA.push(mA);
+
+    const mB = new Minnow(random(W * 0.6, W * 0.8), random(H * 0.6, H * 0.8));
+    mB.color = "rgba(255, 185, 130, 0.95)"; // Đàn 2: Cam vàng kim
+    minnowsB.push(mB);
+}
+
+
+/* ==========================================
+   4. LỚP CÁ KOI CHUẨN TỈ LỆ
+   ========================================== */
+class Koi {
+    constructor(x, y, options = {}) {
+        this.x = x; this.y = y;
+        this.angle = options.angle ?? random(0, Math.PI * 2);
+        this.scale = options.scale || 1.0;
+        this.type = options.type || "kohaku";
+        this.baseSpeed = random(0.6, 0.9);
+        this.speed = this.baseSpeed;
+        this.maxSpeed = this.baseSpeed * 3.5;
+        this.boostTimer = 0;
+        this.boostDuration = 300;
+        this.turnSpeed = random(0.018, 0.028);
+        this.phase = random(0, Math.PI * 2);
+        this.finPhase = random(0, Math.PI * 2);
+        this.targetX = random(W * 0.2, W * 0.8);
+        this.targetY = random(H * 0.2, H * 0.8);
+        this.bodyLength = 115 * this.scale;
+        
+        this.nodes = [];
+        const count = 22;
+        for (let i = 0; i < count; i++) {
+            const p = i / (count - 1);
+            this.nodes.push({
+                x: this.x - Math.cos(this.angle) * p * this.bodyLength,
+                y: this.y - Math.sin(this.angle) * p * this.bodyLength,
+                r: this.getRadius(p)
+            });
+        }
+    }
+    getRadius(p) {
+        if (p < 0.1) return lerp(7, 15, p / 0.1) * this.scale;
+        if (p < 0.3) return lerp(15, 17, (p - 0.1) / 0.2) * this.scale;
+        if (p < 0.65) return lerp(17, 10, (p - 0.3) / 0.35) * this.scale;
+        if (p < 0.88) return lerp(10, 4, (p - 0.65) / 0.23) * this.scale;
+        return lerp(4, 1.8, (p - 0.88) / 0.12) * this.scale;
+    }
+    chooseTarget() {
+        const m = 90;
+        this.targetX = random(m, W - m);
+        this.targetY = random(m, H - m);
+    }
+    update(time) {
+        const head = this.nodes[0];
+        let dx = this.targetX - head.x;
+        let dy = this.targetY - head.y;
+        if (Math.hypot(dx, dy) < 70) this.chooseTarget();
+
+        let desiredAngle = Math.atan2(dy, dx);
+        let boostTriggered = false;
+
+        if (pointer.active) {
+            const px = pointer.x - head.x;
+            const py = pointer.y - head.y;
+            const dist = Math.hypot(px, py);
+            if (dist < 150) {
+                desiredAngle = Math.atan2(-py, -px);
+                boostTriggered = true;
+                if (this.boostTimer <= 0) {
+                    this.boostTimer = this.boostDuration;
+                }
+                if (Math.random() < 0.03) createRipple(head.x, head.y, false);
+            }
+        }
+
+        if (this.boostTimer > 0) {
+            this.boostTimer -= 1;
+            this.speed = lerp(this.speed, this.maxSpeed, 0.08);
+        } else {
+            this.speed = lerp(this.speed, this.baseSpeed, 0.03);
+        }
+
+        if (!boostTriggered && this.boostTimer <= 0) {
+            this.speed = lerp(this.speed, this.baseSpeed, 0.03);
+        }
+
+        const diff = angleDifference(this.angle, desiredAngle);
+        this.angle += clamp(diff, -this.turnSpeed, this.turnSpeed);
+
+        head.x += Math.cos(this.angle) * this.speed;
+        head.y += Math.sin(this.angle) * this.speed;
+
+        const margin = 50;
+        if (head.x < margin || head.x > W - margin || head.y < margin || head.y > H - margin) {
+            this.targetX = W * 0.5;
+            this.targetY = H * 0.5;
+        }
+
+        for (let i = 1; i < this.nodes.length; i++) {
+            const prev = this.nodes[i - 1];
+            const node = this.nodes[i];
+            let a = Math.atan2(node.y - prev.y, node.x - prev.x);
+            a += Math.sin(this.phase - i * 0.35) * 0.035 * (i / this.nodes.length);
+            const spacing = this.bodyLength / (this.nodes.length - 1);
+            node.x = prev.x + Math.cos(a) * spacing;
+            node.y = prev.y + Math.sin(a) * spacing;
+        }
+        this.phase += 0.065 + this.speed * 0.04;
+        this.finPhase += 0.09;
+    }
+    draw() {
+        const shadowOffset = 14 * this.scale;
+
+        ctx.save();
+        ctx.translate(shadowOffset, shadowOffset * 1.1);
+        ctx.globalAlpha = 0.18;
+        this.drawBodyShape("#1a3c40");
+        ctx.restore();
+
+        this.drawFins();
+        this.drawBodyShape(this.getBaseColor());
+        this.drawPatterns();
+        this.drawEyes();
+    }
+    getBaseColor() {
+        switch(this.type) {
+            case "ogon": return "#f0be38";
+            case "hi_utsuri": return "#212529";
+            case "shiro_utsuri": return "#f4f3ee";
+            default: return "#faf8f5";
+        }
+    }
+    drawBodyShape(color) {
+        ctx.save();
+        ctx.beginPath();
+        for (let i = 0; i < this.nodes.length; i++) {
+            const n = this.nodes[i];
+            const next = this.nodes[Math.min(i + 1, this.nodes.length - 1)];
+            const a = Math.atan2(next.y - n.y, next.x - n.x) + Math.PI / 2;
+            if (i === 0) ctx.moveTo(n.x + Math.cos(a) * n.r, n.y + Math.sin(a) * n.r);
+            else ctx.lineTo(n.x + Math.cos(a) * n.r, n.y + Math.sin(a) * n.r);
+        }
+        for (let i = this.nodes.length - 1; i >= 0; i--) {
+            const n = this.nodes[i];
+            const prev = this.nodes[Math.max(0, i - 1)];
+            const a = Math.atan2(n.y - prev.y, n.x - prev.x) - Math.PI / 2;
+            ctx.lineTo(n.x + Math.cos(a) * n.r, n.y + Math.sin(a) * n.r);
+        }
+        ctx.closePath();
+        ctx.fillStyle = color;
+        ctx.fill();
+        ctx.strokeStyle = "rgba(0,0,0,0.06)";
+        ctx.lineWidth = 1;
+        ctx.stroke();
+        ctx.restore();
+    }
+    drawFins() {
+        // 1. Vị trí mọc vây: node[2] (ngay sau nắp mang)
+        const baseNode = this.nodes[2];
+        const prevNode = this.nodes[3];
+        const nextNode = this.nodes[5];
+
+        // Trục hướng đầu cá
+        const forwardAngle = Math.atan2(prevNode.y - nextNode.y, prevNode.x - nextNode.x);
+
+        // 2. Động lực học: Bơi nhanh vây khép sát thân + Vẫy vây mềm
+        const speedRatio = clamp(this.speed / this.maxSpeed, 0, 1);
+        const speedFold = speedRatio * 0.28; // Khép sát về sau khi tăng tốc
+        const finWiggle = Math.sin(this.finPhase) * 0.12;
+
+        const finLength = 34 * this.scale;
+
+        // Góc xòe xuôi về đuôi (~130° so với hướng đầu, khép dần về 160° khi bơi nhanh)
+        const leftAngle = forwardAngle + Math.PI * 0.72 + speedFold - finWiggle;
+        const rightAngle = forwardAngle - Math.PI * 0.72 - speedFold + finWiggle;
+
+        // Vẽ vây ngực Trái & Phải
+        this.drawSingleFin(baseNode.x, baseNode.y, leftAngle, finLength, true);
+        this.drawSingleFin(baseNode.x, baseNode.y, rightAngle, finLength, false);
+
+        // 3. Vây đuôi (Tail Fin)
+        const tail = this.nodes[this.nodes.length - 1];
+        const tailPrev = this.nodes[this.nodes.length - 3];
+        const tailAngle = Math.atan2(tail.y - tailPrev.y, tail.x - tailPrev.x);
+        const tailWiggle = Math.sin(this.finPhase * 1.1) * 0.18;
+
+        ctx.save();
+        ctx.beginPath();
+        ctx.moveTo(tail.x, tail.y);
+        ctx.quadraticCurveTo(
+            tail.x + Math.cos(tailAngle + 0.45 + tailWiggle) * 32 * this.scale,
+            tail.y + Math.sin(tailAngle + 0.45 + tailWiggle) * 32 * this.scale,
+            tail.x + Math.cos(tailAngle + tailWiggle) * 42 * this.scale,
+            tail.y + Math.sin(tailAngle + tailWiggle) * 42 * this.scale
+        );
+        ctx.quadraticCurveTo(
+            tail.x + Math.cos(tailAngle - 0.45 + tailWiggle) * 32 * this.scale,
+            tail.y + Math.sin(tailAngle - 0.45 + tailWiggle) * 32 * this.scale,
+            tail.x, tail.y
+        );
+        ctx.fillStyle = "rgba(255, 255, 255, 0.82)";
+        ctx.fill();
+        ctx.strokeStyle = "rgba(220, 220, 220, 0.6)";
+        ctx.lineWidth = 0.8;
+        ctx.stroke();
+        ctx.restore();
+    }
+
+    drawSingleFin(x, y, angle, length, isLeft) {
+        ctx.save();
+        ctx.translate(x, y);
+        ctx.rotate(angle);
+
+        const w = length * 0.52;
+        const side = isLeft ? 1 : -1;
+
+        // 1. Khung vây dạng quạt mềm mại (Bezier curves)
+        ctx.beginPath();
+        ctx.moveTo(0, 0);
+        ctx.bezierCurveTo(length * 0.45, side * w * 0.25, length * 0.85, side * w * 0.9, length, side * w * 0.45);
+        ctx.bezierCurveTo(length * 0.7, side * w * 0.1, length * 0.35, 0, 0, 0);
+        ctx.closePath();
+
+        // 2. Gradient chuyển sắc mềm & trong suốt
+        const grad = ctx.createRadialGradient(0, 0, length * 0.1, length * 0.6, side * w * 0.3, length);
+        grad.addColorStop(0, "rgba(255, 255, 255, 0.92)");
+        grad.addColorStop(0.5, "rgba(255, 255, 255, 0.60)");
+        grad.addColorStop(1, "rgba(255, 255, 255, 0.20)");
+
+        ctx.fillStyle = grad;
+        ctx.fill();
+
+        // 3. Các đường tia vây (Fin Rays) tỏa từ gốc ra viền
+        ctx.strokeStyle = "rgba(255, 255, 255, 0.65)";
+        ctx.lineWidth = 0.75;
+        const rayCount = 5;
+        for (let i = 1; i <= rayCount; i++) {
+            const t = i / (rayCount + 1);
+            ctx.beginPath();
+            ctx.moveTo(0, 0);
+            ctx.quadraticCurveTo(
+                length * 0.5, side * w * t * 0.75,
+                length * (0.8 + t * 0.2), side * w * t * 0.5
+            );
+            ctx.stroke();
+        }
+
+        ctx.restore();
+    }
+    drawSingleFin(x, y, angle, length, isLeft) {
+        ctx.save();
+        ctx.translate(x, y);
+        ctx.rotate(angle);
+        ctx.beginPath();
+        ctx.moveTo(0, 0);
+        ctx.quadraticCurveTo(length * 0.7, isLeft ? 12 : -12, length, 0);
+        ctx.quadraticCurveTo(length * 0.5, isLeft ? -6 : 6, 0, 0);
+        ctx.fillStyle = "rgba(255, 255, 255, 0.78)";
+        ctx.fill();
+        ctx.restore();
+    }
+    drawPatterns() {
+        ctx.save();
+        if (this.type === "kohaku" || this.type === "sanke") {
+            ctx.fillStyle = "#e63926";
+            [2, 3, 6, 7, 8, 13, 14].forEach(idx => {
+                if (this.nodes[idx]) {
+                    const n = this.nodes[idx];
+                    ctx.beginPath();
+                    ctx.arc(n.x, n.y, n.r * 0.88, 0, Math.PI * 2);
+                    ctx.fill();
+                }
+            });
+        }
+        if (this.type === "sanke" || this.type === "shiro_utsuri") {
+            ctx.fillStyle = "#1e2224";
+            [4, 9, 10, 15].forEach(idx => {
+                if (this.nodes[idx]) {
+                    const n = this.nodes[idx];
+                    ctx.beginPath();
+                    ctx.arc(n.x + 1.5, n.y - 1, n.r * 0.65, 0, Math.PI * 2);
+                    ctx.fill();
+                }
+            });
+        }
+        if (this.type === "hi_utsuri") {
+            ctx.fillStyle = "#e64a19";
+            [1, 2, 5, 6, 10, 11, 16].forEach(idx => {
+                if (this.nodes[idx]) {
+                    const n = this.nodes[idx];
+                    ctx.beginPath();
+                    ctx.arc(n.x, n.y, n.r * 0.82, 0, Math.PI * 2);
+                    ctx.fill();
+                }
+            });
+        }
+        if (this.type === "tancho") {
+            const n = this.nodes[2];
+            ctx.fillStyle = "#d92b18";
+            ctx.beginPath();
+            ctx.arc(n.x, n.y, n.r * 0.75, 0, Math.PI * 2);
+            ctx.fill();
+        }
+        // if (this.type === "ogon") {
+        //     ctx.fillStyle = "rgba(255, 240, 150, 0.6)";
+        //     for (let i = 3; i < 14; i += 2) {
+        //         const n = this.nodes[i];
+        //         ctx.beginPath();
+        //         ctx.arc(n.x, n.y, n.r * 0.5, 0, Math.PI * 2);
+        //         ctx.fill();
+        //     }
+        // }
+        if (this.type === "ogon") {
+            ctx.fillStyle = "rgba(255, 240, 150, 0.6)";
+            [2, 3, 6, 7, 8, 13, 14].forEach(idx => {
+                if (this.nodes[idx]) {
+                    const n = this.nodes[idx];
+                    ctx.beginPath();
+                    ctx.arc(n.x, n.y, n.r * 0.88, 0, Math.PI * 2);
+                    ctx.fill();
+                }
+            });
+        }
+        ctx.restore();
+    }
+    drawEyes() {
+        const head = this.nodes[1];
+        const p = this.nodes[0];
+        const a = Math.atan2(head.y - p.y, head.x - p.x);
+        const eyeDist = 8 * this.scale;
+
+        ctx.save();
+        ctx.fillStyle = "#111111";
+        ctx.beginPath();
+        ctx.arc(head.x + Math.cos(a + 1.25) * eyeDist, head.y + Math.sin(a + 1.25) * eyeDist, 2.0 * this.scale, 0, Math.PI * 2);
+        ctx.arc(head.x + Math.cos(a - 1.25) * eyeDist, head.y + Math.sin(a - 1.25) * eyeDist, 2.0 * this.scale, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
+    }
+}
+
+// Đàn cá Koi
+const fishes = [
+    // ---------------- Kohaku (Thân trắng hoa đỏ) ----------------
+    new Koi(W * 0.15, H * 0.20, { type: "kohaku", scale: 0.75, angle: 1.1 }),
+    new Koi(W * 0.28, H * 0.25, { type: "kohaku", scale: 1.10, angle: 0.5 }),
+    new Koi(W * 0.32, H * 0.30, { type: "kohaku", scale: 1.50, angle: 2.8 }),
+    new Koi(W * 0.40, H * 0.18, { type: "kohaku", scale: 0.85, angle: 4.2 }),
+    new Koi(W * 0.48, H * 0.35, { type: "kohaku", scale: 1.25, angle: 5.7 }),
+    new Koi(W * 0.62, H * 0.22, { type: "kohaku", scale: 0.65, angle: 3.1 }),
+    new Koi(W * 0.78, H * 0.15, { type: "kohaku", scale: 1.40, angle: 0.9 }),
+    new Koi(W * 0.88, H * 0.32, { type: "kohaku", scale: 0.95, angle: 1.8 }),
+
+    // ---------------- Hi Utsuri (Thân đen hoa đỏ) ----------------
+    new Koi(W * 0.20, H * 0.45, { type: "hi_utsuri", scale: 1.30, angle: 5.0 }),
+    new Koi(W * 0.45, H * 0.12, { type: "hi_utsuri", scale: 0.80, angle: 0.3 }),
+    new Koi(W * 0.72, H * 0.25, { type: "hi_utsuri", scale: 1.05, angle: 2.4 }),
+    new Koi(W * 0.85, H * 0.40, { type: "hi_utsuri", scale: 1.45, angle: 3.7 }),
+
+    // ---------------- Sanke (Tam thể: Trắng - Đỏ - Đen) ----------------
+    new Koi(W * 0.10, H * 0.55, { type: "sanke", scale: 0.70, angle: 1.5 }),
+    new Koi(W * 0.25, H * 0.60, { type: "sanke", scale: 1.15, angle: 4.8 }),
+    new Koi(W * 0.38, H * 0.48, { type: "sanke", scale: 1.35, angle: 0.2 }),
+    new Koi(W * 0.50, H * 0.42, { type: "sanke", scale: 1.00, angle: 3.5 }),
+    new Koi(W * 0.55, H * 0.58, { type: "sanke", scale: 0.82, angle: 2.1 }),
+    new Koi(W * 0.65, H * 0.45, { type: "sanke", scale: 1.20, angle: 5.3 }),
+    new Koi(W * 0.76, H * 0.62, { type: "sanke", scale: 0.90, angle: 1.0 }),
+    new Koi(W * 0.92, H * 0.50, { type: "sanke", scale: 1.50, angle: 2.9 }),
+
+    // ---------------- Ogon (Toàn thân vàng ánh kim) ----------------
+    new Koi(W * 0.12, H * 0.38, { type: "ogon", scale: 1.28, angle: 3.4 }),
+    new Koi(W * 0.35, H * 0.15, { type: "ogon", scale: 0.72, angle: 0.8 }),
+    new Koi(W * 0.52, H * 0.28, { type: "ogon", scale: 1.10, angle: 4.6 }),
+    new Koi(W * 0.68, H * 0.38, { type: "ogon", scale: 1.42, angle: 6.0 }),
+    new Koi(W * 0.82, H * 0.52, { type: "ogon", scale: 0.95, angle: 1.2 }),
+    new Koi(W * 0.90, H * 0.20, { type: "ogon", scale: 0.60, angle: 2.5 }),
+
+    // ---------------- Shiro Utsuri (Thân đen hoa trắng) ----------------
+    new Koi(W * 0.18, H * 0.82, { type: "shiro_utsuri", scale: 1.18, angle: 0.7 }),
+    new Koi(W * 0.22, H * 0.72, { type: "shiro_utsuri", scale: 0.90, angle: 5.1 }),
+    new Koi(W * 0.42, H * 0.75, { type: "shiro_utsuri", scale: 1.35, angle: 2.3 }),
+    new Koi(W * 0.60, H * 0.68, { type: "shiro_utsuri", scale: 0.78, angle: 4.0 }),
+    new Koi(W * 0.80, H * 0.78, { type: "shiro_utsuri", scale: 1.05, angle: 1.6 }),
+
+    // ---------------- Tancho (Trắng tinh có chấm đỏ trên đầu) ----------------
+    new Koi(W * 0.28, H * 0.90, { type: "tancho", scale: 1.22, angle: 3.8 }),
+    new Koi(W * 0.45, H * 0.85, { type: "tancho", scale: 0.68, angle: 0.6 }),
+    new Koi(W * 0.58, H * 0.80, { type: "tancho", scale: 0.88, angle: 4.2 }),
+    new Koi(W * 0.75, H * 0.88, { type: "tancho", scale: 1.40, angle: 2.0 })
+];
+
+/* ==========================================
+   5. VÒNG LẶP RENDER DỮ LIỆU ĐỒ HOẠ
+   ========================================== */
+let startTime = performance.now();
+
+function animate(currentTime) {
+    const timeInSec = (currentTime - startTime) * 0.001;
+
+    gl.uniform1f(uTimeLoc, timeInSec);
+    gl.uniform2f(uResLoc, glCanvas.width, glCanvas.height);
+    gl.drawArrays(gl.TRIANGLES, 0, 6);
+
+    ctx.clearRect(0, 0, W, H);
+
+    drawRocks();
+    drawBotanicals(currentTime);
+
+    petals.forEach(p => { p.update(); p.draw(); });
+
+    // Cập nhật & Vẽ 2 đàn Cá Kim Boids (Minnow)
+    minnowsA.forEach(m => {
+        m.flock(minnowsA, fishes);
+        m.update();
+        m.draw();
+    });
+
+    minnowsB.forEach(m => {
+        m.flock(minnowsB, fishes);
+        m.update();
+        m.draw();
+    });
+
+    // Cập nhật & Vẽ đàn cá Koi
+    fishes.forEach(fish => {
+        fish.update(currentTime);
+        fish.draw();
+    });
+
+    for (let i = ripples.length - 1; i >= 0; i--) {
+        const r = ripples[i];
+        r.update();
+        r.draw();
+        if (r.alpha < 0.015 || r.radius > r.maxRadius) ripples.splice(i, 1);
+    }
+
+    if (Math.random() < 0.008) createRipple(random(50, W - 50), random(50, H - 50), false);
+
+    requestAnimationFrame(animate);
+}
+
+animate(performance.now());
+</script>
+</body>
+</html>
