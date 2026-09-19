@@ -64,15 +64,10 @@ const translations = {
     },
     projects: {
       title: "Dự án nổi bật",
-      toppan: {
-        title: "TOPPAN Enterprise System",
-        description: "Hệ thống quản lý và vận hành quy mô lớn cho tập đoàn TOPPAN Nhật Bản, tập trung vào việc chuẩn hóa quy trình dữ liệu phức tạp và nâng cao tính bảo mật.",
+      enterpriseGlobal: {
+        title: "Enterprise Global Systems",
+        description: "Hệ thống quản lý, vận hành và tích hợp dữ liệu quy mô lớn cho các tập đoàn đối tác quốc tế. Tập trung vào xử lý luồng dữ liệu phức tạp, chuẩn hóa quy trình doanh nghiệp và xây dựng các cổng kết nối dữ liệu an toàn với tiêu chuẩn bảo mật khắt khe.",
         type: "International Enterprise Project"
-      },
-      kobelco: {
-        title: "KOBELCO IBM Integration",
-        description: "Dự án tích hợp hệ thống quy mô lớn phối hợp cùng KOBELCO và IBM, xây dựng các cổng kết nối dữ liệu an toàn, xử lý nghiệp vụ doanh nghiệp đa tầng.",
-        type: "Enterprise Integration"
       },
       techzai: {
         title: "Techzai - Internal Systems",
@@ -198,15 +193,10 @@ const translations = {
     },
     projects: {
       title: "Featured Projects",
-      toppan: {
-        title: "TOPPAN Enterprise System",
-        description: "Large-scale management and operational infrastructure engineered for TOPPAN Japan, focusing on complex data pipeline standardization and rigorous security standards.",
+      enterpriseGlobal: {
+        title: "Enterprise Global Systems",
+        description: "Large-scale management, operation, and data integration platforms engineered for global corporate clients. Focused on complex data pipeline processing, business workflow standardization, and constructing high-security data gateways.",
         type: "International Enterprise Project"
-      },
-      kobelco: {
-        title: "KOBELCO IBM Integration",
-        description: "A major multi-party integration initiative in collaboration with KOBELCO and IBM, delivering highly secure data gateways and multi-tier business logic processing.",
-        type: "Enterprise Integration"
       },
       techzai: {
         title: "Techzai - Internal Systems",
@@ -347,20 +337,12 @@ export default function Home() {
 
   const projectItems = [
     {
-      key: 'toppan',
-      slug: 'TOPPAN',
+      key: 'enterpriseGlobal',
+      slug: 'EnterpriseGlobal',
       tags: ['Java', 'Spring Framework', 'Enterprise', 'Legacy Code'],
       layout: 'lg:col-span-7',
       gradient: 'from-accent/25 via-canvas-muted to-white/[0.03]',
       variant: 'hero' as const,
-    },
-    {
-      key: 'kobelco',
-      slug: 'KOBELCO',
-      tags: ['Enterprise Integration', 'IBM', 'Java', 'Spring'],
-      layout: 'lg:col-span-6 lg:col-start-1',
-      gradient: 'from-white/[0.06] via-canvas-muted to-accent/15',
-      variant: 'compact' as const,
     },
     {
       key: 'techzai',
@@ -987,7 +969,7 @@ export default function Home() {
               <div className="space-y-5">
                 {[
                   { icon: FaPhone, text: '+84 865 957 009' },
-                  { icon: FaEnvelope, text: 'lehongduc225@gmail.com' },
+                  { icon: FaEnvelope, text: 'duclh.tech@gmail.com' },
                   { icon: FaLinkedin, text: 'linkedin.com/in/duclehong' },
                   { icon: FaMapMarkerAlt, text: t.about.locationText },
                 ].map(({ icon: Icon, text }) => (
@@ -1107,7 +1089,7 @@ export default function Home() {
             <a href="https://linkedin.com/in/duclehong" className="text-ink-faint hover:text-accent transition-colors duration-300" aria-label="LinkedIn">
               <FaLinkedin className="text-lg" />
             </a>
-            <a href="mailto:lehongduc225@gmail.com" className="text-ink-faint hover:text-accent transition-colors duration-300" aria-label="Email">
+            <a href="mailto:duclh.tech@gmail.com" className="text-ink-faint hover:text-accent transition-colors duration-300" aria-label="Email">
               <FaEnvelope className="text-lg" />
             </a>
           </div>
