@@ -410,7 +410,6 @@ export default function Home() {
               ['#experience', t.nav.experience],
               ['#expertise', t.nav.expertise],
               ['#projects', t.nav.projects],
-              ['#lab', t.nav.lab],
               ['#contact', t.nav.contact],
             ].map(([href, label]) => (
               <a key={href} href={href} className="text-xs font-medium text-ink-muted transition-colors hover:text-ink">
@@ -455,7 +454,6 @@ export default function Home() {
                 ['#experience', t.nav.experience],
                 ['#expertise', t.nav.expertise],
                 ['#projects', t.nav.projects],
-                ['#lab', t.nav.lab],
                 ['#contact', t.nav.contact],
               ].map(([href, label]) => (
                 <a key={href} href={href} onClick={closeMenu} className="font-display text-sm font-semibold text-ink-muted">
@@ -671,47 +669,6 @@ export default function Home() {
         </div>
       </section>
 
-      <section id="lab" className="border-t border-white/[0.06] py-24 md:py-32">
-        <div className="mx-auto max-w-[1400px] px-5 md:px-10 lg:px-16">
-          <div className="reveal mb-14 flex flex-col justify-between gap-6 md:flex-row md:items-end">
-            <div>
-              <p className="section-label mb-4">{t.lab.label}</p>
-              <h2 className="section-title">{t.lab.title}</h2>
-            </div>
-            <p className="max-w-md text-sm leading-7 text-ink-muted">{t.lab.description}</p>
-          </div>
-          <div className="grid gap-px overflow-hidden border border-white/[0.06] bg-white/[0.06] md:grid-cols-2">
-            {t.lab.items.map((item, index) => (
-              <a
-                key={item.title}
-                href={item.href}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="reveal group flex min-h-[360px] flex-col justify-between bg-canvas p-7 transition-colors hover:bg-canvas-elevated md:p-9"
-              >
-                <div className="flex items-start justify-between">
-                  <p className="font-display text-[clamp(2.5rem,5vw,5rem)] font-extrabold tracking-tight text-white/[0.07] transition-colors group-hover:text-accent/15">
-                    {item.title}
-                  </p>
-                  <FaArrowRight className="-rotate-45 text-sm text-ink-faint transition-all group-hover:rotate-0 group-hover:text-accent" />
-                </div>
-                <div>
-                  <p className="text-[10px] font-bold uppercase tracking-[0.2em] text-accent">{item.subtitle}</p>
-                  <p className="mt-4 max-w-lg text-sm leading-7 text-ink-muted">{item.description}</p>
-                  <div className="mt-5 flex flex-wrap gap-2">
-                    {item.tags.map((tag) => (
-                      <span key={tag} className="border border-white/[0.08] px-2.5 py-1 text-[11px] text-ink-faint">{tag}</span>
-                    ))}
-                  </div>
-                  <p className="mt-6 text-xs font-bold uppercase tracking-[0.16em] text-ink">
-                    {t.lab.open} <span className="ml-2 text-accent">↗</span>
-                  </p>
-                </div>
-              </a>
-            ))}
-          </div>
-        </div>
-      </section>
 
       <section id="contact" className="border-t border-white/[0.06] bg-canvas-elevated/50 py-24 md:py-32">
         <div className="mx-auto max-w-[1400px] px-5 md:px-10 lg:px-16">
