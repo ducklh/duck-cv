@@ -1,19 +1,24 @@
 import type { Metadata } from "next";
-import { Plus_Jakarta_Sans, Be_Vietnam_Pro } from "next/font/google";
+import localFont from "next/font/local";
 import "./globals.css";
 
-const plusJakartaSans = Plus_Jakarta_Sans({
-  subsets: ["latin", "vietnamese"],
+const plusJakartaSans = localFont({
+  src: "../../public/fonts/plus-jakarta-sans.ttf",
   variable: "--font-display",
   display: "swap",
-  weight: ["400", "500", "600", "700", "800"],
+  weight: "400 800",
 });
 
-const beVietnamPro = Be_Vietnam_Pro({
-  subsets: ["latin", "vietnamese"],
+const beVietnamPro = localFont({
+  src: [
+    { path: "../../public/fonts/be-vietnam-pro-light.ttf", weight: "300" },
+    { path: "../../public/fonts/be-vietnam-pro-regular.ttf", weight: "400" },
+    { path: "../../public/fonts/be-vietnam-pro-medium.ttf", weight: "500" },
+    { path: "../../public/fonts/be-vietnam-pro-semibold.ttf", weight: "600" },
+    { path: "../../public/fonts/be-vietnam-pro-bold.ttf", weight: "700" },
+  ],
   variable: "--font-body",
   display: "swap",
-  weight: ["300", "400", "500", "600", "700"],
 });
 
 export const metadata: Metadata = {
