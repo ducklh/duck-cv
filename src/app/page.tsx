@@ -1,530 +1,637 @@
 'use client'
-import Image from 'next/image'
-import { FaGithub, FaLinkedin, FaEnvelope, FaPhone, FaMapMarkerAlt, FaGlobe } from 'react-icons/fa'
-import { useState, useEffect, useRef } from 'react'
 
-// Language data
+import Image from 'next/image'
+import {
+  FaArrowDown,
+  FaArrowRight,
+  FaEnvelope,
+  FaGithub,
+  FaLinkedin,
+  FaMapMarkerAlt,
+  FaPhone,
+} from 'react-icons/fa'
+import { useEffect, useRef, useState } from 'react'
+
 const translations = {
   vi: {
+    nav: { about: 'Giới thiệu', experience: 'Kinh nghiệm', expertise: 'Chuyên môn', projects: 'Dự án', lab: 'Creative Lab', contact: 'Liên hệ' },
     hero: {
-      greeting: "Xin chào, tôi là",
-      title: "Software Developer | Technical Team Lead | System Optimization Specialist",
-      learnMore: "Tìm hiểu thêm",
-      contact: "Liên hệ"
+      greeting: 'Kỹ sư phát triển phần mềm',
+      title: 'Engineer by Profession.',
+      accent: 'Builder by Passion.',
+      designation: 'Software Engineer | System Designer | Technical Lead',
+      description: 'Thiết kế, xây dựng và tối ưu hệ thống phần mềm — kết hợp nền tảng kỹ thuật, kiến trúc mở rộng, hạ tầng hiện đại và công nghệ mới để giải quyết vấn đề thực tế.',
+      explore: 'Khám phá',
+      github: 'GitHub',
+      linkedin: 'LinkedIn',
     },
     about: {
-      title: "Về tôi",
-      story: "Câu chuyện của tôi",
-      story1: "Tôi là một Kỹ sư Phát triển Phần mềm đam mê và Trưởng nhóm Kỹ thuật (Technical Team Lead), chuyên sâu về tối ưu hóa hệ thống, thiết kế kiến trúc backend nâng cao và triển khai các ứng dụng doanh nghiệp (Enterprise) hiệu suất cao. Với tư duy giải quyết vấn đề thực tế, tôi tập trung vào việc quản lý đội ngũ, chuẩn hóa quy trình và cung cấp giải pháp kỹ thuật có độ tin cậy vượt trội.",
-      story2: "Tôi không ngừng nghiên cứu các phương pháp phát triển hiện đại, tích hợp AI tự động hóa và đảm bảo khả năng mở rộng (scalability) tối đa cho hệ thống. Sở hữu kinh nghiệm dày dặn với hệ sinh thái Java/Spring, hệ thống dữ liệu lớn và các kiến trúc Full-stack linh hoạt, tôi luôn hướng tới việc xây dựng các sản phẩm phần mềm bền vững và chuẩn mực.",
-      education: "Giáo dục",
-      educationText: "Kỹ sư Công nghệ Thông tin - Đại học Công nghệ Thông tin và Truyền thông Việt - Hàn (2019-2024)",
-      experience: "Kinh nghiệm",
-      experienceText: "4+ năm phát triển phần mềm và dẫn dắt đội ngũ kỹ thuật",
-      location: "Vị trí",
-      locationText: "Đà Nẵng, Việt Nam"
+      label: 'Câu chuyện nghề nghiệp',
+      title: 'Kỹ thuật hướng tới hệ thống bền vững.',
+      paragraph1: 'Tôi là Kỹ sư Phần mềm và Technical Team Lead, tập trung phát triển backend, kiến trúc hệ thống và vận hành phần mềm trong môi trường doanh nghiệp.',
+      paragraph2: 'Kinh nghiệm của tôi bao gồm Java/Spring, thiết kế API, tối ưu dữ liệu, CI/CD và tích hợp công nghệ mới. Tôi quan tâm đến cách hệ thống được thiết kế, duy trì và vận hành — không chỉ cách nó được triển khai.',
+      education: 'Giáo dục',
+      educationText: 'Kỹ sư Công nghệ Thông tin, Đại học Công nghệ Thông tin và Truyền thông Việt - Hàn',
+      experience: 'Kinh nghiệm',
+      experienceText: 'Phát triển phần mềm và dẫn dắt đội ngũ kỹ thuật',
+      location: 'Địa điểm',
+      locationText: 'Đà Nẵng, Việt Nam',
+    },
+    philosophy: {
+      title: 'Tư duy kỹ thuật',
+      intro: 'Bốn nguyên tắc định hướng cách tôi thiết kế, triển khai và cải tiến phần mềm.',
+      items: [
+        ['01', 'Kiến trúc trước', 'Thiết kế để dễ bảo trì, mở rộng và hiểu rõ về lâu dài.'],
+        ['02', 'Tự động hóa', 'Loại bỏ công việc lặp lại bằng quy trình và công cụ kỹ thuật.'],
+        ['03', 'Độ tin cậy', 'Ưu tiên tính ổn định, bảo mật, hiệu năng và vận hành.'],
+        ['04', 'Học liên tục', 'Liên tục thử nghiệm công nghệ và hoàn thiện năng lực kỹ thuật.'],
+      ],
     },
     experience: {
-      title: "Kinh nghiệm làm việc",
-      javaBackend: {
-        title: "Java Backend Developer",
-        company: "ARCH Vietnam",
-        period: "Tháng 4/2025 - Hiện tại",
-        description: "Phát triển và bảo trì các hệ thống Enterprise cốt lõi cho các tập đoàn lớn toàn cầu. Làm việc chuyên sâu với đa dạng phiên bản Java (Java 5, 8, 17) trên nền tảng Spring Framework. Thiết kế kiến trúc dữ liệu tối ưu, cải tiến mã nguồn cũ (Legacy Code) và viết Unit Tests nghiêm ngặt nhằm đảm bảo hệ thống vận hành liên tục, ổn định và dễ dàng bảo trì nâng cấp."
-      },
-      fullStack: {
-        title: "Full Stack Developer & Team Lead",
-        company: "Techzen Company Limited",
-        period: "Tháng 12/2023 - Tháng 3/2025",
-        description: "Đảm nhiệm vai trò kép: kiến trúc sư Backend kiêm Trưởng nhóm kỹ thuật. Chịu trách nhiệm thiết kế hệ thống có khả năng chịu tải tốt, phân rã bài toán kỹ thuật và điều phối tiến độ đội ngũ phát triển. Trực tiếp tích hợp và triển khai các công nghệ tiên tiến nhất vào chuỗi dự án nội bộ lẫn các sản phẩm may đo riêng cho khách hàng doanh nghiệp."
-      },
-      backend: {
-        title: "Backend Developer",
-        company: "DIFI Soft",
-        period: "Tháng 4/2022 - Tháng 11/2023",
-        description: "Tham gia phát triển lõi hệ thống dự án Paave.io - nền tảng công nghệ tài chính, đầu tư tích hợp sàn giao dịch thực và giả lập. Xây dựng, tối ưu hóa hệ thống APIs bảo mật cao, xử lý đồng bộ luồng dữ liệu thời gian thực (Real-time data stream) và tích hợp các giải pháp xác thực bảo mật."
-      },
-      intern: {
-        title: "Intern",
-        company: "NCC ASIA",
-        period: "Tháng 10 - Tháng 12/2021",
-        description: "Thực tập và làm quen với quy trình phát triển dự án thực tế. Tham gia xây dựng hệ thống thương mại điện tử bằng NodeJS (Backend) và ReactJS (Frontend)."
-      }
+      label: 'Hành trình',
+      title: 'Kinh nghiệm làm việc',
+      roles: [
+        {
+          title: 'Java Backend Developer',
+          company: 'ARCH Vietnam',
+          period: '04.2025 — Hiện tại',
+          current: true,
+          description: 'Phát triển và bảo trì hệ thống enterprise cốt lõi cho các tập đoàn toàn cầu. Làm việc với Java và Spring, cải tiến legacy code, tối ưu dữ liệu và nâng cao độ tin cậy của sản phẩm.',
+          tags: ['Java', 'Spring', 'Legacy Modernization', 'Unit Testing'],
+        },
+        {
+          title: 'Full Stack Developer & Team Lead',
+          company: 'Techzen Company Limited',
+          period: '12.2023 — 03.2025',
+          description: 'Kiêm nhiệm backend architecture và kỹ thuật nhóm. Thiết kế hệ thống, phân rã yêu cầu kỹ thuật, phối hợp tiến độ và hỗ trợ triển khai các giải pháp cho sản phẩm nội bộ và khách hàng doanh nghiệp.',
+          tags: ['Team Leadership', 'System Design', 'Full Stack', 'Delivery'],
+        },
+        {
+          title: 'Backend Developer',
+          company: 'DIFI Soft',
+          period: '04.2022 — 11.2023',
+          description: 'Tham gia phát triển nền tảng tài chính Paave.io với API bảo mật, luồng dữ liệu thời gian thực và các quy trình xác thực phức tạp.',
+          tags: ['Backend', 'REST APIs', 'Real-time Data', 'Fintech'],
+        },
+        {
+          title: 'Intern',
+          company: 'NCC ASIA',
+          period: '10.2021 — 12.2021',
+          description: 'Làm quen quy trình phát triển phần mềm thực tế và tham gia xây dựng nền tảng thương mại điện tử bằng Node.js và React.',
+          tags: ['Node.js', 'React', 'E-commerce'],
+        },
+      ],
     },
-    skills: {
-      title: "Kỹ năng kỹ thuật",
-      backend: "Backend",
-      frontend: "Frontend & Mobile",
-      databases: "Databases & DevOps",
-      devops: "DevOps & Tools",
-      additional: "Kỹ năng bổ sung",
-      aiRealtime: "AI & Realtime",
-      devopsCloud: "DevOps & Cloud",
-      certifications: "Chứng chỉ"
+    expertise: {
+      label: 'Chuyên môn',
+      title: 'Technical expertise',
+      groups: [
+        ['Backend Engineering', ['Java', 'Spring', 'Spring Boot', 'Node.js', 'NestJS', 'Python', 'Laravel']],
+        ['Frontend Engineering', ['JavaScript', 'TypeScript', 'React', 'Next.js', 'Vue', 'Angular', 'Flutter']],
+        ['Database & Data', ['MySQL', 'PostgreSQL', 'MongoDB', 'Redis', 'Firebase', 'Liquibase']],
+        ['Infrastructure & DevOps', ['Docker', 'Docker Compose', 'Linux', 'AWS EC2', 'S3', 'GitHub Actions', 'Bitbucket', 'CI/CD', 'Cloudflare Tunnel']],
+        ['AI & Integration', ['LLMs', 'OpenAI API', 'MCP', 'Webhooks', 'Socket.IO', 'Kafka', 'AI integrations']],
+        ['Blockchain & Web3', ['TRON', 'USDT', 'HD Wallet Architecture', 'Blockchain Integration']],
+      ],
     },
     projects: {
-      title: "Dự án nổi bật",
-      enterpriseGlobal: {
-        title: "Enterprise Global Systems",
-        description: "Hệ thống quản lý, vận hành và tích hợp dữ liệu quy mô lớn cho các tập đoàn đối tác quốc tế. Tập trung vào xử lý luồng dữ liệu phức tạp, chuẩn hóa quy trình doanh nghiệp và xây dựng các cổng kết nối dữ liệu an toàn với tiêu chuẩn bảo mật khắt khe.",
-        type: "International Enterprise Project"
-      },
-      techzai: {
-        title: "Techzai - Internal Systems",
-        description: "Hệ thống quản trị doanh nghiệp nội bộ tích hợp toàn diện: chấm công thông minh, quản lý chi phí trực quan, đánh giá hiệu suất (KPIs) và cơ chế thưởng tự động.",
-        type: "Internal ERP Project"
-      },
-      smartchat: {
-        title: "Smartchat - AI Messaging",
-        description: "Nền tảng giao tiếp thời gian thực thế hệ mới tích hợp Trí tuệ nhân tạo (AI), hỗ trợ dịch thuật tự động đa ngôn ngữ và xử lý ngôn ngữ tự nhiên sâu.",
-        type: "AI Platform"
-      },
-      paave: {
-        title: "Paave.io - Investment Platform",
-        description: "Nền tảng công nghệ tài chính cao cấp tích hợp giao dịch chứng khoán thực tế và giả lập, xử lý luồng dữ liệu thị trường biến động theo thời gian thực.",
-        type: "Fintech Platform"
-      }
+      label: 'Dự án đã tham gia',
+      title: 'Hệ thống thực tế',
+      description: 'Các hệ thống doanh nghiệp, nền tảng tài chính và dịch vụ kỹ thuật đã từng tham gia phát triển.',
+      items: [
+        {
+          title: 'Enterprise Global Systems',
+          type: 'Hệ thống Enterprise quốc tế',
+          description: 'Hệ thống quản lý, vận hành và tích hợp dữ liệu quy mô lớn cho các tập đoàn toàn cầu, tập trung xử lý luồng dữ liệu phức tạp, chuẩn hóa quy trình doanh nghiệp và các cổng kết nối dữ liệu.',
+          tags: ['Java', 'Spring', 'Enterprise', 'Legacy Code', 'Database Optimization'],
+        },
+        {
+          title: 'Techzai — Internal Systems',
+          type: 'ERP & Internal Platform',
+          description: 'Hệ thống quản trị doanh nghiệp nội bộ tích hợp chấm công, quản lý chi phí, đánh giá hiệu suất, KPI và cơ chế thưởng tự động.',
+          tags: ['Java', 'Spring Boot', 'Full Stack', 'Team Leadership', 'ERP'],
+        },
+        {
+          title: 'Smartchat — AI Messaging',
+          type: 'AI Communication Platform',
+          description: 'Nền tảng nhắn tin thời gian thực thế hệ mới, hỗ trợ dịch thuật đa ngôn ngữ và xử lý ngôn ngữ tự nhiên.',
+          tags: ['AI', 'LLM', 'Real-time', 'Socket.IO', 'Team Leadership'],
+        },
+        {
+          title: 'Paave.io — Investment Platform',
+          type: 'Fintech & Trading',
+          description: 'Nền tảng tài chính tích hợp giao dịch thực và mô phỏng, xử lý luồng dữ liệu thị trường theo thời gian thực.',
+          tags: ['Backend', 'REST API', 'Real-time Data', 'Fintech', 'Trading'],
+        },
+      ],
     },
-    creative: {
-      title: "Phòng thí nghiệm sáng tạo",
-      subtitle: "Khi kỹ thuật gặp thẩm mỹ & trí tưởng tượng",
-      description: "Ngoài các dự án doanh nghiệp, tôi dành thời gian xây dựng các dự án trực quan hóa tương tác — nơi thuật toán, vật lý, đồ họa 3D và thẩm mỹ hội tụ. Đó là cách tôi giải tỏa căng thẳng, đồng thời rèn luyện tư duy giải quyết vấn đề dưới góc độ sáng tạo.",
-      openDemo: "Mở bản thử nghiệm",
-      newTab: "(tab mới)",
-      projects: {
-        gravity: {
-          title: "N-Body Gravitational Simulator",
-          type: "Physics Visualization · Canvas 2D",
-          description: "Mô phỏng hệ hấp dẫn N-thể với camera tự động theo dõi tâm, quỹ đạo vectơ, hiệu ứng âm thanh theo vật lý và 11 ngôn ngữ. Hệ sinh mặt trời mẫu, tự dọn dẹp thiên thể văng xa, và hỗ trợ kéo thả chụm/xòe trên mobile.",
-          tags: ["Canvas API", "Physics Engine", "Web Audio", "Mobile Touch"]
+    lab: {
+      label: 'Thí nghiệm',
+      title: 'Creative Lab',
+      description: 'Không gian thử nghiệm về đồ họa, vật lý và tính toán tương tác.',
+      open: 'Mở bản thử',
+      items: [
+        {
+          title: 'GRAVITY',
+          subtitle: 'N-Body Gravitational Simulator',
+          description: 'Mô phỏng hấp dẫn nhiều thiên thể bằng Canvas và âm thanh theo trạng thái vật lý.',
+          tags: ['Canvas API', 'Physics', 'Web Audio'],
+          href: '/illustrator/space.html',
         },
-        koi: {
-          title: "Zen Aquatic Ecosystem",
-          type: "Procedural Animation · WebGL + Canvas",
-          description: "Hồ cá Koi 40+ con với 6 giống khác nhau (Kohaku, Ogon, Sanke, Shiro Utsuri…), thuật toán Boids cho 2 đàn cá kim bay theo đàn, shader WebGL tạo hiệu ứng gợn sáng caustic dưới nước, và cánh hoa đào rơi tương tác gợn sóng.",
-          tags: ["WebGL Shader", "Boids Algorithm", "Inverse Kinematics", "Flocking AI"]
+        {
+          title: 'WHALE',
+          subtitle: 'Blue Whale Technical Study',
+          description: 'Cấu trúc cá voi low-poly dưới góc nhìn dựng hình kỹ thuật và axonometric.',
+          tags: ['Three.js', 'Low-poly', 'Technical Drawing'],
+          href: '/illustrator/whale.html',
         },
-        whale: {
-          title: "Blue Whale: 3D Geometric Blueprint",
-          type: "Low-Poly Modeling · Three.js",
-          description: "Mô hình 3D cá voi xanh được dựng bằng kỹ thuật bản vẽ kỹ thuật: lưới tam giác thấp, đỉnh vertex được chú giải S0/P1/D1/V1, kim tự tháp dựng hình S.ABCD và hệ trục tọa độ Wx-Wy-Wz phong cách nhà thiết kế. Hỗ trợ chế độ nét khung, đổ bóng và góc xoay tự do.",
-          tags: ["Three.js", "Axonometric Projection", "Vertex Annotation", "Wireframe CAD"]
+        {
+          title: 'KOI',
+          subtitle: 'Zen Aquatic Ecosystem',
+          description: 'Mô phỏng cá Koi, đàn Boids, shader nước và hiệu ứng gợn sóng.',
+          tags: ['WebGL', 'Boids', 'Procedural Animation'],
+          href: '/illustrator/fish.html',
         },
-        gundam: {
-          title: "RX-78-2 Gundam: 3D Technical Drafting",
-          type: "Parametric CAD · Three.js Blueprint",
-          description: "Mô hình kỹ thuật Gundam RX-78-2 theo lối vẽ CAD: tách rời 12 cụm lắp ráp (head, torso, arms, legs, backpack), nổ lắp ráp (exploded view) bằng thanh trượt, 4 giao diện bản vẽ (blueprint cổ điển, chì graphite, cyber neon, trắng đảo), hệ điểm biến mất perspectivist và 4 góc chiếu nhanh.",
-          tags: ["Parametric Modeling", "Exploded Assembly", "Vanishing Point", "4 Themed Palettes"]
-        }
-      }
+        {
+          title: 'GUNDAM',
+          subtitle: 'RX-78-2 Technical Drafting',
+          description: 'Mô hình Gundam dạng bản vẽ kỹ thuật với assembly và exploded view.',
+          tags: ['Three.js', 'CAD Study', 'Parametric Modeling'],
+          href: '/illustrator/gundam.html',
+        },
+      ],
     },
+    certifications: 'Chứng chỉ',
     contact: {
-      title: "Liên hệ",
-      subtitle: "Hãy liên hệ với tôi",
-      description: "Tôi luôn sẵn sàng thảo luận về các cơ hội hợp tác, dự án Enterprise mới, hoặc đơn giản là trao đổi sâu hơn về kiến trúc công nghệ. Kết nối với tôi ngay!",
-      name: "Họ tên",
-      email: "Email",
-      message: "Tin nhắn",
-      namePlaceholder: "Nhập họ tên của bạn",
-      emailPlaceholder: "your.email@example.com",
-      messagePlaceholder: "Nhập tin nhắn của bạn...",
-      sendButton: "Gửi tin nhắn"
+      label: 'Liên hệ',
+      title: 'Hãy trao đổi.',
+      description: 'Mở rộng các cơ hội hợp tác kỹ thuật, kiến trúc hệ thống và trao đổi chuyên môn.',
+      name: 'Họ tên',
+      email: 'Email',
+      message: 'Tin nhắn',
+      send: 'Gửi tin nhắn',
+      sending: 'Đang gửi...',
+      sent: 'Đã gửi tin nhắn. Cảm ơn bạn.',
+      error: 'Không thể gửi tin nhắn. Vui lòng thử lại.',
     },
-    footer: {
-      copyright: "© 2026 Lê Hồng Đức. Next.js và Tailwind CSS"
-    }
   },
   en: {
+    nav: { about: 'About', experience: 'Experience', expertise: 'Expertise', projects: 'Projects', lab: 'Creative Lab', contact: 'Contact' },
     hero: {
-      greeting: "Hello, I'm",
-      title: "Software Developer | Technical Team Lead | System Optimization Specialist",
-      learnMore: "Learn More",
-      contact: "Contact"
+      greeting: 'Software Engineer',
+      title: 'Engineer by Profession.',
+      accent: 'Builder by Passion.',
+      designation: 'Software Engineer | System Designer | Technical Lead',
+      description: 'I design, build and optimize software systems, combining engineering fundamentals, scalable architecture, modern infrastructure, and emerging technologies to solve complex problems.',
+      explore: 'Explore',
+      github: 'GitHub',
+      linkedin: 'LinkedIn',
     },
     about: {
-      title: "About Me",
-      story: "My Story",
-      story1: "I am a passionate Software Engineer and Technical Team Lead specializing in deep system optimization, high-end backend architectural design, and the deployment of scalable enterprise applications. With a practical, problem-solving mindset, I focus on mentoring engineering teams, standardizing workflows, and delivering highly resilient technical architectures.",
-      story2: "I continuously explore modern engineering methodologies, integrate AI automation utilities, and ensure system-wide scalability. Backed by solid experience in the Java/Spring ecosystem, heavy database fine-tuning, and robust full-stack workflows, my goal is always to deliver sustainable, production-grade products.",
-      education: "Education",
-      educationText: "Bachelor of Information Technology - University of Information and Communication Technology Vietnam-Korea (2019-2024)",
-      experience: "Experience",
-      experienceText: "4+ years of professional software development and engineering team leadership",
-      location: "Location",
-      locationText: "Da Nang, Vietnam"
+      label: 'Professional story',
+      title: 'Engineering focused on resilient systems.',
+      paragraph1: 'I am a Software Engineer and Technical Team Lead focused on backend development, system architecture, and the delivery of dependable software in enterprise environments.',
+      paragraph2: 'My experience includes Java/Spring, API design, data optimization, CI/CD, and emerging technology integration. I care about how systems are designed, maintained, and operated—not only how they are initially implemented.',
+      education: 'Education',
+      educationText: 'Engineer in Information Technology, University of Information and Communication Technology Vietnam-Korea',
+      experience: 'Experience',
+      experienceText: 'Software development and engineering team leadership',
+      location: 'Location',
+      locationText: 'Da Nang, Vietnam',
+    },
+    philosophy: {
+      title: 'Engineering philosophy',
+      intro: 'Four principles guide how I design, deliver, and improve software.',
+      items: [
+        ['01', 'Architecture First', 'Design for maintainability, scale, and long-term clarity.'],
+        ['02', 'Automation', 'Remove repetitive work through engineering tools and reliable processes.'],
+        ['03', 'Reliability', 'Prioritize stability, security, performance, and operational quality.'],
+        ['04', 'Continuous Learning', 'Explore emerging technologies and steadily improve engineering capability.'],
+      ],
     },
     experience: {
-      title: "Work Experience",
-      javaBackend: {
-        title: "Java Backend Developer",
-        company: "ARCH Vietnam",
-        period: "April 2025 - Present",
-        description: "Developing and engineering core enterprise systems for prominent global corporations. Working deeply with multiple Java versions (Java 5, 8, 17) on the Spring Framework. Designing optimized database schemas, modernizing large-scale legacy codebases, and implementing rigid Unit Testing suites to guarantee high availability and effortless system maintainability."
-      },
-      fullStack: {
-        title: "Full Stack Developer & Team Lead",
-        company: "Techzen Company Limited",
-        period: "December 2023 - March 2025",
-        description: "Served in a dual capacity as both lead Backend Architect and Technical Team Leader. Accountable for high-load system design, breaking down technical complexities, and managing cross-functional delivery timelines. Directly integrated cutting-edge technologies into both internal solutions and bespoke software for enterprise clients."
-      },
-      backend: {
-        title: "Backend Developer",
-        company: "DIFI Soft",
-        period: "April 2022 - November 2023",
-        description: "Contributed to the core infrastructure of Paave.io—a high-performance fintech and investment platform integrating real and simulated asset trading. Built and optimized highly secured APIs, managed real-time data streaming pipelines, and resolved complex authorization workflows."
-      },
-      intern: {
-        title: "Intern",
-        company: "NCC ASIA",
-        period: "October - December 2021",
-        description: "Gained early industry experience in a professional software development cycle. Assisted in building an e-commerce platform using NodeJS for the backend and ReactJS for the frontend."
-      }
+      label: 'Career timeline',
+      title: 'Professional experience',
+      roles: [
+        {
+          title: 'Java Backend Developer',
+          company: 'ARCH Vietnam',
+          period: '04.2025 — Present',
+          current: true,
+          description: 'Developing and maintaining core enterprise systems for global corporations. Working with Java and Spring, improving legacy code, optimizing data, and increasing overall system reliability.',
+          tags: ['Java', 'Spring', 'Legacy Modernization', 'Unit Testing'],
+        },
+        {
+          title: 'Full Stack Developer & Team Lead',
+          company: 'Techzen Company Limited',
+          period: '12.2023 — 03.2025',
+          description: 'Combined backend architecture and technical leadership responsibilities. Designed systems, decomposed technical requirements, coordinated delivery, and supported enterprise and internal solutions.',
+          tags: ['Team Leadership', 'System Design', 'Full Stack', 'Delivery'],
+        },
+        {
+          title: 'Backend Developer',
+          company: 'DIFI Soft',
+          period: '04.2022 — 11.2023',
+          description: 'Contributed to the Paave.io fintech platform with secure APIs, real-time data flows, and complex authorization workflows.',
+          tags: ['Backend', 'REST APIs', 'Real-time Data', 'Fintech'],
+        },
+        {
+          title: 'Intern',
+          company: 'NCC ASIA',
+          period: '10.2021 — 12.2021',
+          description: 'Gained practical experience in professional software delivery and contributed to an e-commerce platform using Node.js and React.',
+          tags: ['Node.js', 'React', 'E-commerce'],
+        },
+      ],
     },
-    skills: {
-      title: "Technical Skills",
-      backend: "Backend",
-      frontend: "Frontend & Mobile",
-      databases: "Databases & DevOps",
-      devops: "DevOps & Tools",
-      additional: "Additional Skills",
-      aiRealtime: "AI & Realtime",
-      devopsCloud: "DevOps & Cloud",
-      certifications: "Certifications"
+    expertise: {
+      label: 'Expertise',
+      title: 'Technical expertise',
+      groups: [
+        ['Backend Engineering', ['Java', 'Spring', 'Spring Boot', 'Node.js', 'NestJS', 'Python', 'Laravel']],
+        ['Frontend Engineering', ['JavaScript', 'TypeScript', 'React', 'Next.js', 'Vue', 'Angular', 'Flutter']],
+        ['Database & Data', ['MySQL', 'PostgreSQL', 'MongoDB', 'Redis', 'Firebase', 'Liquibase']],
+        ['Infrastructure & DevOps', ['Docker', 'Docker Compose', 'Linux', 'AWS EC2', 'S3', 'GitHub Actions', 'Bitbucket', 'CI/CD', 'Cloudflare Tunnel']],
+        ['AI & Integration', ['LLMs', 'OpenAI API', 'MCP', 'Webhooks', 'Socket.IO', 'Kafka', 'AI integrations']],
+        ['Blockchain & Web3', ['TRON', 'USDT', 'HD Wallet Architecture', 'Blockchain Integration']],
+      ],
     },
     projects: {
-      title: "Featured Projects",
-      enterpriseGlobal: {
-        title: "Enterprise Global Systems",
-        description: "Large-scale management, operation, and data integration platforms engineered for global corporate clients. Focused on complex data pipeline processing, business workflow standardization, and constructing high-security data gateways.",
-        type: "International Enterprise Project"
-      },
-      techzai: {
-        title: "Techzai - Internal Systems",
-        description: "A comprehensive internal ERP system featuring smart automated timekeeping, visual expense monitoring, performance reviews (KPIs), and automated reward mechanisms.",
-        type: "Internal ERP Project"
-      },
-      smartchat: {
-        title: "Smartchat - AI Messaging",
-        description: "A next-generation real-time messaging solution powered by AI, supporting multi-language automated translation and deep natural language processing.",
-        type: "AI Platform"
-      },
-      paave: {
-        title: "Paave.io - Investment Platform",
-        description: "A premium fintech architecture blending real-market and simulated asset trading, designed to process high-frequency real-time market data streams.",
-        type: "Fintech Platform"
-      }
+      label: 'Professional projects',
+      title: 'Production systems',
+      description: 'Enterprise systems, financial platforms, and engineering services the owner has contributed to.',
+      items: [
+        {
+          title: 'Enterprise Global Systems',
+          type: 'International Enterprise System',
+          description: 'Large-scale management, operation, and data integration platforms for global corporations, with complex data flows, standardized business processes, and secure system gateways.',
+          tags: ['Java', 'Spring', 'Enterprise', 'Legacy Code', 'Database Optimization'],
+        },
+        {
+          title: 'Techzai — Internal Systems',
+          type: 'ERP & Internal Platform',
+          description: 'An internal enterprise platform integrating attendance, expense management, performance reviews, KPI tracking, and automated reward workflows.',
+          tags: ['Java', 'Spring Boot', 'Full Stack', 'Team Leadership', 'ERP'],
+        },
+        {
+          title: 'Smartchat — AI Messaging',
+          type: 'AI Communication Platform',
+          description: 'A real-time messaging platform supporting multilingual translation and natural language processing.',
+          tags: ['AI', 'LLM', 'Real-time', 'Socket.IO', 'Team Leadership'],
+        },
+        {
+          title: 'Paave.io — Investment Platform',
+          type: 'Fintech & Trading',
+          description: 'A financial platform for real and simulated trading with real-time market data processing.',
+          tags: ['Backend', 'REST API', 'Real-time Data', 'Fintech', 'Trading'],
+        },
+      ],
     },
-    creative: {
-      title: "Creative Lab",
-      subtitle: "Where engineering meets aesthetics & imagination",
-      description: "Beyond enterprise deliverables, I build interactive visualization studies — spaces where algorithms, physics, 3D graphics, and visual craft converge. A personal workshop to decompress while training problem-solving instincts through a more creative lens.",
-      openDemo: "Open interactive demo",
-      newTab: "(new tab)",
-      projects: {
-        gravity: {
-          title: "N-Body Gravitational Simulator",
-          type: "Physics Visualization · Canvas 2D",
-          description: "A real-time N-body gravity sandbox with auto-tracking sun camera, orbital trail vectors, physics-driven audio, and a 11-language UI. Ships with a preset solar system, auto-culling for distant bodies, and pinch-zoom / drag-to-shoot controls on touch devices.",
-          tags: ["Canvas API", "Physics Engine", "Web Audio", "Mobile Touch"]
+    lab: {
+      label: 'Experiments',
+      title: 'Creative Lab',
+      description: 'A working space for experiments in graphics, physics, and interactive computation.',
+      open: 'Open demo',
+      items: [
+        {
+          title: 'GRAVITY',
+          subtitle: 'N-Body Gravitational Simulator',
+          description: 'A multi-body gravity simulation rendered with Canvas and physics-driven audio.',
+          tags: ['Canvas API', 'Physics', 'Web Audio'],
+          href: '/illustrator/space.html',
         },
-        koi: {
-          title: "Zen Aquatic Ecosystem",
-          type: "Procedural Animation · WebGL + Canvas",
-          description: "A living koi pond with 40+ fish across 6 varieties (Kohaku, Ogon, Sanke, Shiro Utsuri…), Boids flocking AI for two independent minnow schools, WebGL fragment shaders for volumetric caustic lighting, and falling peach petals that spawn ripples on contact.",
-          tags: ["WebGL Shader", "Boids Algorithm", "Inverse Kinematics", "Flocking AI"]
+        {
+          title: 'WHALE',
+          subtitle: 'Blue Whale Technical Study',
+          description: 'A low-poly whale reconstructed as an axonometric technical drawing.',
+          tags: ['Three.js', 'Low-poly', 'Technical Drawing'],
+          href: '/illustrator/whale.html',
         },
-        whale: {
-          title: "Blue Whale: 3D Geometric Blueprint",
-          type: "Low-Poly Modeling · Three.js",
-          description: "A blue whale reconstructed as a technical drafting study: low-poly triangular mesh with S0/P1/D1/V1 vertex callouts, construction pyramid S.ABCD plus Wx-Wy-Wz coordinate triad in classical draftsperson style. Toggles for wireframe, shaded facets, labels, and orbit camera.",
-          tags: ["Three.js", "Axonometric Projection", "Vertex Annotation", "Wireframe CAD"]
+        {
+          title: 'KOI',
+          subtitle: 'Zen Aquatic Ecosystem',
+          description: 'Koi behavior, Boids flocking, procedural water shaders, and ripple effects.',
+          tags: ['WebGL', 'Boids', 'Procedural Animation'],
+          href: '/illustrator/fish.html',
         },
-        gundam: {
-          title: "RX-78-2 Gundam: 3D Technical Drafting",
-          type: "Parametric CAD · Three.js Blueprint",
-          description: "RX-78-2 Gundam modeled as a parametric CAD blueprint: 12 independently addressable assemblies, live exploded-view slider, four blueprint aesthetics (Classic Navy, Graphite Pencil, Cyber Neon Holo, Inverted White), perspective vanishing-point pyramid, and quick-view angle presets.",
-          tags: ["Parametric Modeling", "Exploded Assembly", "Vanishing Point", "4 Themed Palettes"]
-        }
-      }
+        {
+          title: 'GUNDAM',
+          subtitle: 'RX-78-2 Technical Drafting',
+          description: 'A Gundam modeled as a technical CAD study with assembly and exploded views.',
+          tags: ['Three.js', 'CAD Study', 'Parametric Modeling'],
+          href: '/illustrator/gundam.html',
+        },
+      ],
     },
+    certifications: 'Certifications',
     contact: {
-      title: "Contact",
-      subtitle: "Get in Touch",
-      description: "I'm always open to discussing strategic collaboration opportunities, new large-scale enterprise projects, or deep-diving into tech architectures. Let's connect!",
-      name: "Full Name",
-      email: "Email",
-      message: "Message",
-      namePlaceholder: "Enter your full name",
-      emailPlaceholder: "your.email@example.com",
-      messagePlaceholder: "Enter your message...",
-      sendButton: "Send Message"
+      label: 'Contact',
+      title: 'Let’s talk.',
+      description: 'Open to technical collaboration, system architecture discussions, and meaningful engineering work.',
+      name: 'Full name',
+      email: 'Email',
+      message: 'Message',
+      send: 'Send message',
+      sending: 'Sending...',
+      sent: 'Message sent. Thank you.',
+      error: 'Unable to send. Please try again.',
     },
-    footer: {
-      copyright: "© 2026 Le Hong Duc. Built with Next.js and Tailwind CSS"
-    }
-  }
-};
+  },
+} as const
 
-function useScrollReveal() {
+function useReveal() {
   const ref = useRef<HTMLElement>(null)
-
   useEffect(() => {
     const root = ref.current
     if (!root) return
-
     const elements = root.querySelectorAll('.reveal')
     const observer = new IntersectionObserver(
-      (entries) => {
-        entries.forEach((entry) => {
-          if (entry.isIntersecting) {
-            entry.target.classList.add('visible')
-            observer.unobserve(entry.target)
-          }
-        })
-      },
-      { threshold: 0.12, rootMargin: '0px 0px -40px 0px' }
+      (entries) => entries.forEach((entry) => {
+        if (entry.isIntersecting) {
+          entry.target.classList.add('visible')
+          observer.unobserve(entry.target)
+        }
+      }),
+      { threshold: 0.12, rootMargin: '0px 0px -40px' },
     )
-
-    elements.forEach((el) => observer.observe(el))
+    elements.forEach((element) => observer.observe(element))
     return () => observer.disconnect()
-  }, [])
-
+  }, [ref])
   return ref
 }
 
-function SkillTags({ skills }: { skills: string[] }) {
-  return (
-    <div className="flex flex-wrap gap-2">
-      {skills.map((skill) => (
-        <span key={skill} className="tag-chip">{skill}</span>
-      ))}
-    </div>
-  )
-}
-
 export default function Home() {
-  const [language, setLanguage] = useState('vi')
-  const t = translations[language as keyof typeof translations]
-  const mainRef = useScrollReveal()
-  const [contactName, setContactName] = useState('')
-  const [contactEmail, setContactEmail] = useState('')
-  const [contactMessage, setContactMessage] = useState('')
-  const [sending, setSending] = useState(false)
-  const [sendStatus, setSendStatus] = useState<string | null>(null)
+  const [language, setLanguage] = useState<'vi' | 'en'>('vi')
+  const [contactStatus, setContactStatus] = useState<'idle' | 'sending' | 'sent' | 'error'>('idle')
+  const [menuOpen, setMenuOpen] = useState(false)
+  const mainRef = useReveal()
+  const t = translations[language]
 
-  const experienceItems = [
-    {
-      key: 'javaBackend',
-      tags: ['Java', 'Spring Framework', 'Unit Testing', 'Enterprise Solutions'],
-      offset: 'lg:col-start-2 lg:col-span-5',
-    },
-    {
-      key: 'fullStack',
-      tags: ['Team Leadership', 'System Design', 'Full Stack', 'Project Management'],
-      offset: 'lg:col-start-1 lg:col-span-6',
-    },
-    {
-      key: 'backend',
-      tags: ['API Development', 'Real-time Data', 'Fintech', 'Trading Platform'],
-      offset: 'lg:col-start-3 lg:col-span-5',
-    },
-    {
-      key: 'intern',
-      tags: ['NodeJS', 'ReactJS', 'E-commerce'],
-      offset: 'lg:col-start-1 lg:col-span-4',
-    },
-  ] as const
+  const submitContact = async (event: React.FormEvent<HTMLFormElement>) => {
+    event.preventDefault()
+    setContactStatus('sending')
+    const form = new FormData(event.currentTarget)
+    try {
+      const response = await fetch('/api/contact', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          name: form.get('name'),
+          email: form.get('email'),
+          message: form.get('message'),
+          language,
+          timestamp: new Date().toISOString(),
+        }),
+      })
+      if (!response.ok) throw new Error('Contact submission failed')
+      event.currentTarget.reset()
+      setContactStatus('sent')
+    } catch {
+      setContactStatus('error')
+    }
+  }
 
-  const projectItems = [
-    {
-      key: 'enterpriseGlobal',
-      slug: 'EnterpriseGlobal',
-      tags: ['Java', 'Spring Framework', 'Enterprise', 'Legacy Code'],
-      layout: 'lg:col-span-7',
-      gradient: 'from-accent/25 via-canvas-muted to-white/[0.03]',
-      variant: 'hero' as const,
-    },
-    {
-      key: 'techzai',
-      slug: 'Techzai',
-      tags: ['Team Lead', 'Java', 'Spring Boot'],
-      layout: 'lg:col-span-6 lg:col-start-7',
-      gradient: 'from-accent/20 via-canvas-muted to-signal/10',
-      variant: 'hero' as const,
-    },
-    {
-      key: 'smartchat',
-      slug: 'Smartchat',
-      tags: ['Team Lead', 'AI', 'Real-time'],
-      layout: 'lg:col-span-5 lg:col-start-1',
-      gradient: 'from-signal/15 via-canvas-muted to-accent/10',
-      variant: 'compact' as const,
-    },
-    {
-      key: 'paave',
-      slug: 'Paave.io',
-      tags: ['Backend', 'Trading', 'Real-time'],
-      layout: 'lg:col-span-7 lg:col-start-3',
-      gradient: 'from-white/[0.04] via-canvas-muted to-accent/15',
-      variant: 'split' as const,
-    },
-  ] as const
-
-  const creativeItems = [
-    {
-      key: 'gravity',
-      slug: 'GRAVITY',
-      href: '/illustrator/space.html',
-      tags: t.creative.projects.gravity.tags,
-      layout: 'lg:col-span-7',
-      gradient: 'from-yellow-500/15 via-canvas-muted to-sky-400/10',
-      variant: 'hero' as const,
-    },
-    {
-      key: 'whale',
-      slug: 'WHALE',
-      href: '/illustrator/whale.html',
-      tags: t.creative.projects.whale.tags,
-      layout: 'lg:col-span-5 lg:col-start-1',
-      gradient: 'from-amber-50/10 via-canvas-muted to-stone-400/10',
-      variant: 'compact' as const,
-    },
-    {
-      key: 'koi',
-      slug: 'KOI',
-      href: '/illustrator/fish.html',
-      tags: t.creative.projects.koi.tags,
-      layout: 'lg:col-span-5 lg:col-start-8',
-      gradient: 'from-teal-400/15 via-canvas-muted to-rose-300/10',
-      variant: 'compact' as const,
-    },
-    {
-      key: 'gundam',
-      slug: 'GUNDAM',
-      href: '/illustrator/gundam.html',
-      tags: t.creative.projects.gundam.tags,
-      layout: 'lg:col-span-7 lg:col-start-3',
-      gradient: 'from-sky-400/20 via-canvas-muted to-cyan-500/10',
-      variant: 'hero' as const,
-    },
-  ] as const
+  const closeMenu = () => setMenuOpen(false)
 
   return (
-    <main ref={mainRef} className="relative min-h-screen bg-canvas text-ink overflow-x-hidden">
+    <main ref={mainRef} className="relative min-h-screen overflow-x-hidden bg-canvas text-ink">
       <div className="ambient-glow" aria-hidden="true" />
       <div className="grain-overlay" aria-hidden="true" />
 
-      {/* Language Switcher */}
-      <div className="fixed top-6 right-6 md:top-8 md:right-10 z-[60]">
-        <div className="glass-panel rounded-full px-2 py-2 flex items-center gap-1">
-          <FaGlobe className="text-accent text-sm ml-2" />
-          <button
-            onClick={() => setLanguage('vi')}
-            className={`px-4 py-1.5 rounded-full font-display text-xs font-semibold uppercase tracking-wider transition-all duration-300 ${language === 'vi'
-              ? 'bg-accent/20 text-accent-light border border-accent/30'
-              : 'text-ink-muted hover:text-ink'
-              }`}
-          >
-            VI
-          </button>
-          <button
-            onClick={() => setLanguage('en')}
-            className={`px-4 py-1.5 rounded-full font-display text-xs font-semibold uppercase tracking-wider transition-all duration-300 ${language === 'en'
-              ? 'bg-accent/20 text-accent-light border border-accent/30'
-              : 'text-ink-muted hover:text-ink'
-              }`}
-          >
-            EN
-          </button>
-        </div>
-      </div>
+      <header className="fixed inset-x-0 top-0 z-50 border-b border-white/[0.06] bg-canvas/85 backdrop-blur-xl">
+        <div className="mx-auto flex h-16 max-w-[1400px] items-center justify-between px-5 md:h-20 md:px-10 lg:px-16">
+          <a href="#top" className="font-display text-sm font-bold uppercase tracking-[0.22em] text-ink" aria-label="Lê Hồng Đức — home">
+            LHD<span className="ml-1 text-accent">.</span>
+          </a>
 
-      {/* Hero Section */}
-      <section className="relative min-h-screen flex items-end pb-20 md:pb-30 pt-32">
-        <div className="mx-auto w-full max-w-[1400px] px-6 md:px-12 lg:px-20">
-          <div className="grid lg:grid-cols-12 gap-12 lg:gap-8 items-end">
-            <div className="lg:col-span-7 animate-fade-up">
-              <p className="section-label mb-6">{t.hero.greeting}</p>
-              <h1 className="font-display text-[clamp(2.75rem,7vw,6.5rem)] font-extrabold leading-[0.95] tracking-tight text-ink mb-8">
-                Lê Hồng{' '}
-                <span className="relative inline-block">
-                  <span className="relative z-10 text-transparent bg-clip-text bg-gradient-to-r from-accent-light via-accent to-signal">
-                    Đức
-                  </span>
-                  <span className="absolute -bottom-1 left-0 w-full h-px bg-gradient-to-r from-accent/60 to-transparent" />
-                </span>
+          <nav className="hidden items-center gap-7 lg:flex" aria-label="Primary navigation">
+            {[
+              ['#about', t.nav.about],
+              ['#experience', t.nav.experience],
+              ['#expertise', t.nav.expertise],
+              ['#projects', t.nav.projects],
+              ['#lab', t.nav.lab],
+              ['#contact', t.nav.contact],
+            ].map(([href, label]) => (
+              <a key={href} href={href} className="text-xs font-medium text-ink-muted transition-colors hover:text-ink">
+                {label}
+              </a>
+            ))}
+          </nav>
+
+          <div className="flex items-center gap-2">
+            <div className="flex items-center rounded-full border border-white/[0.08] p-1" aria-label="Language">
+              {(['vi', 'en'] as const).map((locale) => (
+                <button
+                  key={locale}
+                  type="button"
+                  onClick={() => setLanguage(locale)}
+                  className={`rounded-full px-2.5 py-1.5 text-[10px] font-bold uppercase tracking-widest transition ${
+                    language === locale ? 'bg-accent/15 text-accent-light' : 'text-ink-faint hover:text-ink'
+                  }`}
+                  aria-pressed={language === locale}
+                >
+                  {locale}
+                </button>
+              ))}
+            </div>
+            <button
+              type="button"
+              className="flex h-9 w-9 items-center justify-center border border-white/[0.08] text-xs lg:hidden"
+              onClick={() => setMenuOpen((open) => !open)}
+              aria-expanded={menuOpen}
+              aria-label="Toggle navigation"
+            >
+              {menuOpen ? '×' : '≡'}
+            </button>
+          </div>
+        </div>
+
+        {menuOpen && (
+          <nav className="border-t border-white/[0.06] bg-canvas px-5 py-5 lg:hidden" aria-label="Mobile navigation">
+            <div className="grid gap-4">
+              {[
+                ['#about', t.nav.about],
+                ['#experience', t.nav.experience],
+                ['#expertise', t.nav.expertise],
+                ['#projects', t.nav.projects],
+                ['#lab', t.nav.lab],
+                ['#contact', t.nav.contact],
+              ].map(([href, label]) => (
+                <a key={href} href={href} onClick={closeMenu} className="font-display text-sm font-semibold text-ink-muted">
+                  {label}
+                </a>
+              ))}
+            </div>
+          </nav>
+        )}
+      </header>
+
+      <section id="top" className="relative flex min-h-[760px] items-end pb-16 pt-32 md:min-h-screen md:pb-20">
+        <div className="mx-auto w-full max-w-[1400px] px-5 md:px-10 lg:px-16">
+          <div className="grid items-end gap-12 lg:grid-cols-12">
+            <div className="lg:col-span-8">
+              <p className="section-label mb-7">{t.hero.greeting}</p>
+              <h1 className="font-display text-[clamp(3.25rem,8vw,7.5rem)] font-extrabold leading-[0.86] tracking-[-0.055em]">
+                <span className="block">{t.hero.title}</span>
+                <span className="mt-3 block text-accent-light">{t.hero.accent}</span>
               </h1>
-              <p className="max-w-xl text-sm md:text-base text-ink-muted leading-relaxed mb-12 font-light tracking-wide">
-                {t.hero.title}
+              <p className="mt-8 max-w-2xl text-sm font-medium uppercase leading-relaxed tracking-[0.16em] text-signal md:text-base">
+                {t.hero.designation}
               </p>
-              <div className="flex flex-wrap gap-4">
-                <a href="#about" className="btn-primary">{t.hero.learnMore}</a>
-                <a href="#contact" className="btn-ghost">{t.hero.contact}</a>
+              <p className="mt-6 max-w-2xl text-base leading-8 text-ink-muted md:text-lg">
+                {t.hero.description}
+              </p>
+              <div className="mt-9 flex flex-wrap gap-3">
+                <a href="#about" className="btn-primary">
+                  {t.hero.explore} <FaArrowDown className="ml-3 text-xs" />
+                </a>
+                <a href="https://github.com/ducklh" target="_blank" rel="noopener noreferrer" className="btn-ghost">
+                  <FaGithub className="mr-3" /> {t.hero.github}
+                </a>
+                <a href="https://linkedin.com/in/duclehong" target="_blank" rel="noopener noreferrer" className="btn-ghost">
+                  <FaLinkedin className="mr-3" /> {t.hero.linkedin}
+                </a>
               </div>
             </div>
 
-            <div className="lg:col-span-5 flex justify-start lg:justify-end animate-fade-in">
-              <div className="relative group">
-                <div className="absolute -inset-4 rounded-sm bg-gradient-to-br from-accent/10 via-transparent to-signal/10 opacity-0 group-hover:opacity-100 transition-opacity duration-700" />
-                <div className="relative w-56 h-72 md:w-64 md:h-80 lg:w-72 lg:h-96 overflow-hidden border border-white/[0.08]">
+            <div className="lg:col-span-4">
+              <div className="relative ml-auto w-full max-w-[320px]">
+                <div className="aspect-[4/5] overflow-hidden border border-white/[0.09] bg-canvas-elevated">
                   <Image
                     src="/avatar.jpg"
                     alt="Lê Hồng Đức"
-                    width={288}
-                    height={384}
-                    className="w-full h-full object-cover grayscale-[20%] contrast-[1.05] transition-all duration-700 group-hover:grayscale-0 group-hover:scale-[1.03]"
+                    width={640}
+                    height={800}
+                    className="h-full w-full object-cover grayscale-[15%]"
                     priority
                   />
-                  <div className="absolute inset-0 bg-gradient-to-t from-canvas/80 via-transparent to-transparent" />
                 </div>
-                <div className="absolute -bottom-3 -left-3 w-full h-full border border-accent/20 -z-10 transition-transform duration-500 group-hover:translate-x-1 group-hover:translate-y-1" />
+                <div className="absolute -bottom-3 -left-3 h-full w-full border border-accent/20 -z-10" />
               </div>
             </div>
-          </div>
-
-          <div className="mt-24 md:mt-32 flex items-center gap-6">
-            <div className="h-px flex-1 bg-gradient-to-r from-transparent via-white/10 to-transparent" />
-            <span className="font-display text-[10px] uppercase tracking-[0.3em] text-ink-faint">Scroll</span>
-            <div className="h-px flex-1 bg-gradient-to-r from-transparent via-white/10 to-transparent" />
           </div>
         </div>
       </section>
 
-      {/* About Section */}
-      <section id="about" className="py-24 md:py-32 lg:py-40 border-t border-white/[0.04]">
-        <div className="mx-auto w-full max-w-[1400px] px-6 md:px-12 lg:px-20">
-          <div className="reveal mb-16 md:mb-24">
-            <p className="section-label mb-4">01</p>
-            <h2 className="section-title">{t.about.title}</h2>
-          </div>
-
-          <div className="grid lg:grid-cols-12 gap-16 lg:gap-20">
-            <div className="lg:col-span-7 reveal reveal-delay-1">
-              <div className="space-y-6">
-                <p className="text-sm md:text-[15px] text-ink-muted leading-[1.9] font-light">
-                  {t.about.story1}
-                </p>
-                <p className="text-sm md:text-[15px] text-ink-muted leading-[1.9] font-light">
-                  {t.about.story2}
-                </p>
+      <section id="about" className="border-t border-white/[0.06] py-24 md:py-32">
+        <div className="mx-auto max-w-[1400px] px-5 md:px-10 lg:px-16">
+          <div className="reveal grid gap-12 lg:grid-cols-12">
+            <div className="lg:col-span-3">
+              <p className="section-label">{t.about.label}</p>
+              <p className="mt-4 text-xs text-ink-faint">01 / 07</p>
+            </div>
+            <div className="lg:col-span-9">
+              <h2 className="section-title max-w-4xl">{t.about.title}</h2>
+              <div className="mt-10 grid gap-8 md:grid-cols-2">
+                <p className="text-base leading-8 text-ink-muted">{t.about.paragraph1}</p>
+                <p className="text-base leading-8 text-ink-muted">{t.about.paragraph2}</p>
               </div>
             </div>
+          </div>
 
-            <div className="lg:col-span-4 lg:col-start-9 space-y-6 reveal reveal-delay-2">
-              {[
-                { label: t.about.education, text: t.about.educationText, num: 'A' },
-                { label: t.about.experience, text: t.about.experienceText, num: 'B' },
-                { label: t.about.location, text: t.about.locationText, num: 'C' },
-              ].map((item) => (
-                <div key={item.num} className="glass-panel-hover p-8 group">
-                  <div className="flex items-start justify-between mb-5">
-                    <span className="font-display text-[10px] uppercase tracking-[0.2em] text-accent/60 group-hover:text-accent transition-colors duration-300">
-                      {item.num}
-                    </span>
-                    <div className="w-8 h-px bg-accent/30 mt-2 group-hover:w-12 transition-all duration-500" />
+          <div className="reveal mt-16 grid border-l border-t border-white/[0.06] md:grid-cols-3">
+            {[
+              [t.about.education, t.about.educationText],
+              [t.about.experience, t.about.experienceText],
+              [t.about.location, t.about.locationText],
+            ].map(([label, value]) => (
+              <div key={label} className="border-b border-r border-white/[0.06] p-7 md:p-9">
+                <p className="section-label mb-5 text-[10px]">{label}</p>
+                <p className="max-w-sm text-sm leading-7 text-ink-muted">{value}</p>
+              </div>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      <section className="border-t border-white/[0.06] bg-canvas-elevated/50 py-24 md:py-32">
+        <div className="mx-auto max-w-[1400px] px-5 md:px-10 lg:px-16">
+          <div className="reveal mb-14 flex flex-col justify-between gap-6 md:flex-row md:items-end">
+            <div>
+              <p className="section-label mb-4">Principles</p>
+              <h2 className="section-title">{t.philosophy.title}</h2>
+            </div>
+            <p className="max-w-md text-sm leading-7 text-ink-muted">{t.philosophy.intro}</p>
+          </div>
+          <div className="reveal grid border-l border-t border-white/[0.06] md:grid-cols-2 lg:grid-cols-4">
+            {t.philosophy.items.map(([number, title, description]) => (
+              <article key={number} className="min-h-[230px] border-b border-r border-white/[0.06] p-7 md:p-8">
+                <p className="font-display text-xs font-bold text-accent">{number}</p>
+                <h3 className="mt-12 font-display text-xl font-bold">{title}</h3>
+                <p className="mt-4 text-sm leading-7 text-ink-muted">{description}</p>
+              </article>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      <section id="experience" className="border-t border-white/[0.06] py-24 md:py-32">
+        <div className="mx-auto max-w-[1400px] px-5 md:px-10 lg:px-16">
+          <div className="reveal mb-14">
+            <p className="section-label mb-4">{t.experience.label}</p>
+            <h2 className="section-title">{t.experience.title}</h2>
+          </div>
+          <div className="border-t border-white/[0.08]">
+            {t.experience.roles.map((role, index) => (
+              <article key={role.company} className="reveal grid gap-6 border-b border-white/[0.08] py-9 md:grid-cols-12 md:py-12">
+                <div className="md:col-span-2">
+                  <p className="font-display text-xs font-bold text-ink-faint">{String(index + 1).padStart(2, '0')}</p>
+                  {'current' in role && role.current && (
+                    <p className="mt-3 inline-block text-[10px] font-bold uppercase tracking-widest text-signal">
+                      {language === 'vi' ? 'Hiện tại' : 'Current'}
+                    </p>
+                  )}
+                </div>
+                <div className="md:col-span-4">
+                  <h3 className="font-display text-xl font-bold md:text-2xl">{role.title}</h3>
+                  <p className="mt-2 text-sm font-medium text-accent">{role.company}</p>
+                  <time className="mt-4 block text-xs uppercase tracking-[0.14em] text-ink-faint">{role.period}</time>
+                </div>
+                <div className="md:col-span-6">
+                  <p className="max-w-2xl text-sm leading-7 text-ink-muted">{role.description}</p>
+                  <div className="mt-6 flex flex-wrap gap-2">
+                    {role.tags.map((tag) => (
+                      <span key={tag} className="border border-white/[0.08] px-3 py-1.5 text-xs text-ink-muted">{tag}</span>
+                    ))}
                   </div>
-                  <h4 className="font-display text-lg font-semibold text-ink mb-3 tracking-tight">{item.label}</h4>
-                  <p className="text-sm text-ink-muted leading-relaxed font-light">{item.text}</p>
+                </div>
+              </article>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      <section id="expertise" className="border-t border-white/[0.06] bg-canvas-elevated/50 py-24 md:py-32">
+        <div className="mx-auto max-w-[1400px] px-5 md:px-10 lg:px-16">
+          <div className="reveal mb-14">
+            <p className="section-label mb-4">{t.expertise.label}</p>
+            <h2 className="section-title">{t.expertise.title}</h2>
+          </div>
+          <div className="reveal grid border-l border-t border-white/[0.06] md:grid-cols-2 lg:grid-cols-3">
+            {t.expertise.groups.map(([title, skills], index) => (
+              <article key={title} className="border-b border-r border-white/[0.06] p-7 md:p-9">
+                <div className="mb-10 flex items-center justify-between">
+                  <p className="text-[10px] font-bold uppercase tracking-[0.2em] text-accent">{String(index + 1).padStart(2, '0')}</p>
+                  <div className="h-px w-10 bg-white/[0.12]" />
+                </div>
+                <h3 className="font-display text-lg font-bold">{title}</h3>
+                <div className="mt-5 flex flex-wrap gap-x-4 gap-y-2">
+                  {skills.map((skill) => (
+                    <span key={skill} className="text-sm text-ink-muted">{skill}</span>
+                  ))}
+                </div>
+              </article>
+            ))}
+          </div>
+
+          <div className="reveal mt-10">
+            <p className="section-label mb-5">{t.certifications}</p>
+            <div className="grid gap-px overflow-hidden border border-white/[0.06] bg-white/[0.06] md:grid-cols-2">
+              {['Professional Scrum Master I', 'Professional Scrum Master II'].map((certificate) => (
+                <div key={certificate} className="flex items-center justify-between bg-canvas p-6 md:p-8">
+                  <p className="font-display text-sm font-bold md:text-base">{certificate}</p>
+                  <span className="text-xs text-ink-faint">2024</span>
                 </div>
               ))}
             </div>
@@ -532,565 +639,139 @@ export default function Home() {
         </div>
       </section>
 
-      {/* Experience Section */}
-      <section className="py-24 md:py-32 lg:py-40 bg-canvas-elevated/50 border-t border-white/[0.04]">
-        <div className="mx-auto w-full max-w-[1400px] px-6 md:px-12 lg:px-20">
-          <div className="reveal mb-16 md:mb-24 flex flex-col md:flex-row md:items-end md:justify-between gap-6">
+      <section id="projects" className="border-t border-white/[0.06] py-24 md:py-32">
+        <div className="mx-auto max-w-[1400px] px-5 md:px-10 lg:px-16">
+          <div className="reveal mb-14 flex flex-col justify-between gap-6 md:flex-row md:items-end">
             <div>
-              <p className="section-label mb-4">02</p>
-              <h2 className="section-title">{t.experience.title}</h2>
+              <p className="section-label mb-4">{t.projects.label}</p>
+              <h2 className="section-title">{t.projects.title}</h2>
             </div>
-            <p className="font-display text-xs uppercase tracking-[0.2em] text-ink-faint max-w-xs">
-              {language === 'vi' ? '4 vị trí · 2019 — nay' : '4 roles · 2019 — present'}
-            </p>
+            <p className="max-w-md text-sm leading-7 text-ink-muted">{t.projects.description}</p>
           </div>
 
-          <div className="grid lg:grid-cols-8 gap-6 md:gap-8">
-            {experienceItems.map((item, index) => {
-              const exp = t.experience[item.key]
-              return (
-                <article
-                  key={item.key}
-                  className={`reveal reveal-delay-${Math.min(index + 1, 4)} glass-panel-hover p-8 md:p-10 lg:p-12 col-span-full ${item.offset}`}
-                >
-                  <div className="flex flex-col md:flex-row md:items-start md:justify-between gap-4 mb-8">
-                    <div>
-                      <span className="font-display text-[10px] uppercase tracking-[0.25em] text-signal/70 mb-3 block">
-                        {String(index + 1).padStart(2, '0')}
-                      </span>
-                      <h3 className="font-display text-xl md:text-2xl font-bold text-ink tracking-tight">{exp.title}</h3>
-                      <p className="font-display text-sm text-accent mt-1 tracking-wide">{exp.company}</p>
-                    </div>
-                    <time className="font-body text-xs text-ink-faint uppercase tracking-wider whitespace-nowrap md:pt-6">
-                      {exp.period}
-                    </time>
-                  </div>
-                  <p className="text-sm text-ink-muted leading-[1.85] font-light mb-8 max-w-2xl">
-                    {exp.description}
-                  </p>
-                  <div className="flex flex-wrap gap-2">
-                    {item.tags.map((tag) => (
-                      <span key={tag} className="tag-chip-accent">{tag}</span>
+          <div className="grid gap-px overflow-hidden border border-white/[0.06] bg-white/[0.06] md:grid-cols-2">
+            {t.projects.items.map((project, index) => (
+              <article key={project.title} className="reveal flex min-h-[310px] flex-col justify-between bg-canvas p-7 md:p-9">
+                <div className="flex items-start justify-between">
+                  <p className="text-[10px] font-bold uppercase tracking-[0.2em] text-accent">{project.type}</p>
+                  <p className="font-display text-xs font-bold text-ink-faint">{String(index + 1).padStart(2, '0')}</p>
+                </div>
+                <div>
+                  <h3 className="font-display text-xl font-bold md:text-2xl">{project.title}</h3>
+                  <p className="mt-4 max-w-xl text-sm leading-7 text-ink-muted">{project.description}</p>
+                  <div className="mt-5 flex flex-wrap gap-2">
+                    {project.tags.map((tag) => (
+                      <span key={tag} className="border border-white/[0.08] px-2.5 py-1 text-[11px] text-ink-faint">{tag}</span>
                     ))}
                   </div>
-                </article>
-              )
-            })}
-          </div>
-        </div>
-      </section>
-
-      {/* Skills Section — Bento Grid */}
-      <section className="py-24 md:py-32 lg:py-40 border-t border-white/[0.04]">
-        <div className="mx-auto w-full max-w-[1400px] px-6 md:px-12 lg:px-20">
-          <div className="reveal mb-16 md:mb-24">
-            <p className="section-label mb-4">03</p>
-            <h2 className="section-title">{t.skills.title}</h2>
-          </div>
-
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-12 gap-4 md:gap-5 auto-rows-auto">
-            {/* Backend — large bento cell */}
-            <div className="reveal reveal-delay-1 glass-panel-hover p-8 md:p-10 lg:col-span-5 lg:row-span-2">
-              <div className="flex items-center justify-between mb-8">
-                <h3 className="font-display text-xl md:text-2xl font-bold text-ink tracking-tight">{t.skills.backend}</h3>
-                <span className="font-display text-4xl font-bold text-white/[0.04]">01</span>
-              </div>
-              <SkillTags skills={['Java (Spring Boot)', 'NestJS', 'Laravel', 'Python']} />
-              <p className="mt-8 text-xs text-ink-faint leading-relaxed font-light uppercase tracking-wider">
-                {language === 'vi' ? 'Hệ sinh thái server-side & kiến trúc' : 'Server-side ecosystem & architecture'}
-              </p>
-            </div>
-
-            {/* Frontend */}
-            <div className="reveal reveal-delay-2 glass-panel-hover p-8 md:p-10 lg:col-span-4">
-              <div className="flex items-center justify-between mb-8">
-                <h3 className="font-display text-lg md:text-xl font-bold text-ink tracking-tight">{t.skills.frontend}</h3>
-                <span className="font-display text-3xl font-bold text-white/[0.04]">02</span>
-              </div>
-              <SkillTags skills={['ReactJS', 'Vue.js', 'Angular', 'Flutter']} />
-            </div>
-
-            {/* Databases */}
-            <div className="reveal reveal-delay-3 glass-panel-hover p-8 md:p-10 lg:col-span-3">
-              <div className="flex items-center justify-between mb-8">
-                <h3 className="font-display text-lg font-bold text-ink tracking-tight">{t.skills.databases}</h3>
-                <span className="font-display text-3xl font-bold text-white/[0.04]">03</span>
-              </div>
-              <SkillTags skills={['MySQL', 'MongoDB', 'Redis', 'Firebase']} />
-            </div>
-
-            {/* DevOps */}
-            <div className="reveal reveal-delay-1 glass-panel-hover p-8 md:p-10 lg:col-span-7">
-              <div className="flex items-center justify-between mb-8">
-                <h3 className="font-display text-lg md:text-xl font-bold text-ink tracking-tight">{t.skills.devops}</h3>
-                <span className="font-display text-3xl font-bold text-white/[0.04]">04</span>
-              </div>
-              <SkillTags skills={['Docker', 'Git', 'Jira', 'IntelliJ IDEA']} />
-            </div>
-
-            {/* Additional Skills — full width bento row */}
-            <div className="reveal reveal-delay-2 glass-panel p-8 md:p-10 lg:col-span-12 mt-4 md:mt-8">
-              <p className="section-label mb-6">{t.skills.additional}</p>
-              <div className="grid md:grid-cols-2 gap-8 md:gap-12">
-                <div>
-                  <h4 className="font-display text-base font-semibold text-ink mb-5 tracking-tight">{t.skills.aiRealtime}</h4>
-                  <SkillTags skills={['OpenAI', 'Web Speech API', 'Socket.IO', 'Kafka', 'LLM']} />
                 </div>
-                <div>
-                  <h4 className="font-display text-base font-semibold text-ink mb-5 tracking-tight">{t.skills.devopsCloud}</h4>
-                  <SkillTags skills={['Webhook', 'S3 Bucket', 'Liquibase', 'Bitbucket']} />
-                </div>
-              </div>
-            </div>
-
-            {/* Certifications */}
-            <div className="reveal reveal-delay-3 lg:col-span-12 mt-4 md:mt-8">
-              <p className="section-label mb-8">{t.skills.certifications}</p>
-              <div className="grid md:grid-cols-2 gap-5">
-                {[
-                  { title: 'Professional Scrum Master I', year: '2024' },
-                  { title: 'Professional Scrum Master II', year: '2024' },
-                ].map((cert) => (
-                  <div key={cert.title} className="glass-panel-hover p-8 md:p-10 flex items-center gap-8 group">
-                    <div className="flex-shrink-0 w-16 h-16 border border-accent/30 flex items-center justify-center transition-all duration-500 group-hover:border-accent group-hover:bg-accent/5">
-                      <span className="font-display text-sm font-bold text-accent tracking-wider">PSM</span>
-                    </div>
-                    <div>
-                      <h4 className="font-display text-lg font-semibold text-ink tracking-tight mb-1">{cert.title}</h4>
-                      <p className="text-xs text-ink-faint uppercase tracking-widest">{cert.year}</p>
-                    </div>
-                  </div>
-                ))}
-              </div>
-            </div>
+              </article>
+            ))}
           </div>
         </div>
       </section>
 
-      {/* Projects Section — Asymmetric Editorial Grid */}
-      <section className="py-24 md:py-32 lg:py-40 bg-canvas-elevated/50 border-t border-white/[0.04]">
-        <div className="mx-auto w-full max-w-[1400px] px-6 md:px-12 lg:px-20">
-          <div className="reveal mb-16 md:mb-24">
-            <p className="section-label mb-4">04</p>
-            <h2 className="section-title">{t.projects.title}</h2>
-          </div>
-
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 md:gap-6">
-            {projectItems.map((item, index) => {
-              const project = t.projects[item.key]
-              const revealDelay = `reveal-delay-${Math.min((index % 3) + 1, 3)}`
-
-              if (item.variant === 'split') {
-                return (
-                  <article
-                    key={item.key}
-                    className={`reveal ${revealDelay} glass-panel-hover group overflow-hidden col-span-full ${item.layout}`}
-                  >
-                    <div className="grid md:grid-cols-2">
-                      <div className="relative h-48 md:h-full min-h-[12rem] overflow-hidden">
-                        <div className={`absolute inset-0 bg-gradient-to-bl ${item.gradient} transition-transform duration-700 group-hover:scale-105`} />
-                        <div className="absolute inset-0 flex items-center justify-center">
-                          <span className="font-display text-4xl md:text-5xl font-extrabold text-white/[0.07] tracking-tighter">{item.slug}</span>
-                        </div>
-                      </div>
-                      <div className="p-8 md:p-10">
-                        <span className="tag-chip-accent text-[10px] mb-4 inline-flex">{project.type}</span>
-                        <h3 className="font-display text-xl font-bold text-ink mb-4 tracking-tight group-hover:text-accent-light transition-colors duration-300">
-                          {project.title}
-                        </h3>
-                        <p className="text-sm text-ink-muted leading-[1.85] font-light mb-6">
-                          {project.description}
-                        </p>
-                        <div className="flex flex-wrap gap-2">
-                          {item.tags.map((tag) => (
-                            <span key={tag} className="tag-chip">{tag}</span>
-                          ))}
-                        </div>
-                      </div>
-                    </div>
-                  </article>
-                )
-              }
-
-              if (item.variant === 'hero') {
-                return (
-                  <article
-                    key={item.key}
-                    className={`reveal ${revealDelay} glass-panel-hover group overflow-hidden col-span-full ${item.layout}`}
-                  >
-                    <div className="relative h-56 md:h-72 overflow-hidden">
-                      <div className={`absolute inset-0 bg-gradient-to-br ${item.gradient} transition-transform duration-700 group-hover:scale-105`} />
-                      <div className="absolute inset-0 flex items-end p-8 md:p-10">
-                        <span className="font-display text-5xl md:text-6xl font-extrabold text-white/[0.07] tracking-tighter">{item.slug}</span>
-                      </div>
-                      <div className="absolute top-6 right-6 tag-chip-accent text-[10px]">{project.type}</div>
-                    </div>
-                    <div className="p-8 md:p-10">
-                      <h3 className="font-display text-xl md:text-2xl font-bold text-ink mb-4 tracking-tight group-hover:text-accent-light transition-colors duration-300">
-                        {project.title}
-                      </h3>
-                      <p className="text-sm text-ink-muted leading-[1.85] font-light mb-6 max-w-lg">
-                        {project.description}
-                      </p>
-                      <div className="flex flex-wrap gap-2">
-                        {item.tags.map((tag) => (
-                          <span key={tag} className="tag-chip">{tag}</span>
-                        ))}
-                      </div>
-                    </div>
-                  </article>
-                )
-              }
-
-              return (
-                <article
-                  key={item.key}
-                  className={`reveal ${revealDelay} glass-panel-hover group overflow-hidden col-span-full ${item.layout}`}
-                >
-                  <div className="relative h-40 md:h-48 overflow-hidden">
-                    <div className={`absolute inset-0 bg-gradient-to-tr ${item.gradient} transition-transform duration-700 group-hover:scale-105`} />
-                    <div className="absolute inset-0 flex items-end p-8">
-                      <span className="font-display text-4xl font-extrabold text-white/[0.07] tracking-tighter">{item.slug}</span>
-                    </div>
-                  </div>
-                  <div className="p-8 md:p-10">
-                    <span className="tag-chip-accent text-[10px] mb-4 inline-flex">{project.type}</span>
-                    <h3 className="font-display text-xl font-bold text-ink mb-4 tracking-tight group-hover:text-signal transition-colors duration-300">
-                      {project.title}
-                    </h3>
-                    <p className="text-sm text-ink-muted leading-[1.85] font-light mb-6">
-                      {project.description}
-                    </p>
-                    <div className="flex flex-wrap gap-2">
-                      {item.tags.map((tag) => (
-                        <span key={tag} className="tag-chip">{tag}</span>
-                      ))}
-                    </div>
-                  </div>
-                </article>
-              )
-            })}
-          </div>
-        </div>
-      </section>
-
-      {/* Creative Lab Section */}
-      <section className="py-24 md:py-32 lg:py-40 border-t border-white/[0.04]">
-        <div className="mx-auto w-full max-w-[1400px] px-6 md:px-12 lg:px-20">
-          <div className="reveal mb-16 md:mb-24 flex flex-col md:flex-row md:items-end md:justify-between gap-6">
+      <section id="lab" className="border-t border-white/[0.06] py-24 md:py-32">
+        <div className="mx-auto max-w-[1400px] px-5 md:px-10 lg:px-16">
+          <div className="reveal mb-14 flex flex-col justify-between gap-6 md:flex-row md:items-end">
             <div>
-              <p className="section-label mb-4">05</p>
-              <h2 className="section-title">{t.creative.title}</h2>
+              <p className="section-label mb-4">{t.lab.label}</p>
+              <h2 className="section-title">{t.lab.title}</h2>
             </div>
-            <p className="font-display text-xs uppercase tracking-[0.2em] text-ink-faint max-w-xs">
-              {language === 'vi' ? '4 dự án · Canvas & Three.js' : '4 studies · Canvas & Three.js'}
-            </p>
+            <p className="max-w-md text-sm leading-7 text-ink-muted">{t.lab.description}</p>
           </div>
-
-          <div className="reveal reveal-delay-1 mb-16 max-w-3xl">
-            <h3 className="font-display text-2xl md:text-3xl font-bold text-ink tracking-tight mb-5">
-              {t.creative.subtitle}
-            </h3>
-            <p className="text-sm md:text-[15px] text-ink-muted leading-[1.9] font-light">
-              {t.creative.description}
-            </p>
-          </div>
-
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 md:gap-6">
-            {/* ==== Gravity (Hero 7 col) ==== */}
-            <a
-              href="/illustrator/space.html"
-              target="_blank"
-              rel="noopener noreferrer"
-              className="reveal glass-panel-hover group overflow-hidden col-span-full lg:col-span-7 block"
-            >
-              <div className="relative h-60 md:h-72 overflow-hidden">
-                <div className="absolute inset-0 bg-gradient-to-br from-yellow-500/15 via-canvas-muted to-sky-400/10 transition-transform duration-700 group-hover:scale-105" />
-                <div className="absolute inset-0 flex items-end p-8 md:p-10">
-                  <span className="font-display text-6xl md:text-7xl font-extrabold text-white/[0.07] tracking-tighter">GRAVITY</span>
+          <div className="grid gap-px overflow-hidden border border-white/[0.06] bg-white/[0.06] md:grid-cols-2">
+            {t.lab.items.map((item, index) => (
+              <a
+                key={item.title}
+                href={item.href}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="reveal group flex min-h-[360px] flex-col justify-between bg-canvas p-7 transition-colors hover:bg-canvas-elevated md:p-9"
+              >
+                <div className="flex items-start justify-between">
+                  <p className="font-display text-[clamp(2.5rem,5vw,5rem)] font-extrabold tracking-tight text-white/[0.07] transition-colors group-hover:text-accent/15">
+                    {item.title}
+                  </p>
+                  <FaArrowRight className="-rotate-45 text-sm text-ink-faint transition-all group-hover:rotate-0 group-hover:text-accent" />
                 </div>
-                <div className="absolute top-6 right-6 flex items-center gap-2">
-                  <span className="tag-chip-accent text-[10px]">{t.creative.projects.gravity.type}</span>
-                  <span className="font-display text-[10px] uppercase tracking-widest text-ink-faint border border-white/[0.06] px-2 py-1 rounded">
-                    ↗ {language === 'vi' ? 'Tab mới' : 'New tab'}
-                  </span>
+                <div>
+                  <p className="text-[10px] font-bold uppercase tracking-[0.2em] text-accent">{item.subtitle}</p>
+                  <p className="mt-4 max-w-lg text-sm leading-7 text-ink-muted">{item.description}</p>
+                  <div className="mt-5 flex flex-wrap gap-2">
+                    {item.tags.map((tag) => (
+                      <span key={tag} className="border border-white/[0.08] px-2.5 py-1 text-[11px] text-ink-faint">{tag}</span>
+                    ))}
+                  </div>
+                  <p className="mt-6 text-xs font-bold uppercase tracking-[0.16em] text-ink">
+                    {t.lab.open} <span className="ml-2 text-accent">↗</span>
+                  </p>
                 </div>
-              </div>
-              <div className="p-8 md:p-10">
-                <h3 className="font-display text-xl md:text-2xl font-bold text-ink mb-4 tracking-tight group-hover:text-accent-light transition-colors duration-300">
-                  {t.creative.projects.gravity.title}
-                </h3>
-                <p className="text-sm text-ink-muted leading-[1.85] font-light mb-6 max-w-lg">
-                  {t.creative.projects.gravity.description}
-                </p>
-                <div className="flex flex-wrap gap-2 mb-6">
-                  {t.creative.projects.gravity.tags.map((tag) => (
-                    <span key={tag} className="tag-chip">{tag}</span>
-                  ))}
-                </div>
-                <div className="flex items-center gap-2 text-accent group-hover:gap-3 transition-all duration-300">
-                  <span className="font-display text-xs font-semibold uppercase tracking-widest">
-                    {t.creative.openDemo} <span className="text-ink-faint font-normal normal-case">{t.creative.newTab}</span>
-                  </span>
-                  <span>→</span>
-                </div>
-              </div>
-            </a>
-
-            {/* ==== Whale (Compact 5 col, start 1) ==== */}
-            <a
-              href="/illustrator/whale.html"
-              target="_blank"
-              rel="noopener noreferrer"
-              className="reveal reveal-delay-1 glass-panel-hover group overflow-hidden col-span-full lg:col-span-5 lg:col-start-1 block"
-            >
-              <div className="relative h-48 overflow-hidden">
-                <div className="absolute inset-0 bg-gradient-to-tr from-amber-50/10 via-canvas-muted to-stone-400/10 transition-transform duration-700 group-hover:scale-105" />
-                <div className="absolute inset-0 flex items-end p-8">
-                  <span className="font-display text-5xl font-extrabold text-white/[0.07] tracking-tighter">WHALE</span>
-                </div>
-              </div>
-              <div className="p-8 md:p-10">
-                <span className="tag-chip-accent text-[10px] mb-4 inline-flex">{t.creative.projects.whale.type}</span>
-                <h3 className="font-display text-xl font-bold text-ink mb-4 tracking-tight group-hover:text-signal transition-colors duration-300">
-                  {t.creative.projects.whale.title}
-                </h3>
-                <p className="text-sm text-ink-muted leading-[1.85] font-light mb-6">
-                  {t.creative.projects.whale.description}
-                </p>
-                <div className="flex flex-wrap gap-2 mb-6">
-                  {t.creative.projects.whale.tags.map((tag) => (
-                    <span key={tag} className="tag-chip">{tag}</span>
-                  ))}
-                </div>
-                <div className="flex items-center gap-2 text-signal/80 group-hover:gap-3 transition-all duration-300">
-                  <span className="font-display text-xs font-semibold uppercase tracking-widest">
-                    {t.creative.openDemo}
-                  </span>
-                  <span>→</span>
-                </div>
-              </div>
-            </a>
-
-            {/* ==== Koi (Compact 5 col, start 8) ==== */}
-            <a
-              href="/illustrator/fish.html"
-              target="_blank"
-              rel="noopener noreferrer"
-              className="reveal reveal-delay-2 glass-panel-hover group overflow-hidden col-span-full lg:col-span-5 lg:col-start-8 block"
-            >
-              <div className="relative h-48 overflow-hidden">
-                <div className="absolute inset-0 bg-gradient-to-tr from-teal-400/15 via-canvas-muted to-rose-300/10 transition-transform duration-700 group-hover:scale-105" />
-                <div className="absolute inset-0 flex items-end p-8">
-                  <span className="font-display text-5xl font-extrabold text-white/[0.07] tracking-tighter">KOI</span>
-                </div>
-              </div>
-              <div className="p-8 md:p-10">
-                <span className="tag-chip-accent text-[10px] mb-4 inline-flex">{t.creative.projects.koi.type}</span>
-                <h3 className="font-display text-xl font-bold text-ink mb-4 tracking-tight group-hover:text-signal transition-colors duration-300">
-                  {t.creative.projects.koi.title}
-                </h3>
-                <p className="text-sm text-ink-muted leading-[1.85] font-light mb-6">
-                  {t.creative.projects.koi.description}
-                </p>
-                <div className="flex flex-wrap gap-2 mb-6">
-                  {t.creative.projects.koi.tags.map((tag) => (
-                    <span key={tag} className="tag-chip">{tag}</span>
-                  ))}
-                </div>
-                <div className="flex items-center gap-2 text-signal/80 group-hover:gap-3 transition-all duration-300">
-                  <span className="font-display text-xs font-semibold uppercase tracking-widest">
-                    {t.creative.openDemo}
-                  </span>
-                  <span>→</span>
-                </div>
-              </div>
-            </a>
-
-            {/* ==== Gundam (Hero 7 col, start 3) ==== */}
-            <a
-              href="/illustrator/gundam.html"
-              target="_blank"
-              rel="noopener noreferrer"
-              className="reveal reveal-delay-3 glass-panel-hover group overflow-hidden col-span-full lg:col-span-7 lg:col-start-3 block"
-            >
-              <div className="relative h-60 md:h-72 overflow-hidden">
-                <div className="absolute inset-0 bg-gradient-to-br from-sky-400/20 via-canvas-muted to-cyan-500/10 transition-transform duration-700 group-hover:scale-105" />
-                <div className="absolute inset-0 flex items-end p-8 md:p-10">
-                  <span className="font-display text-6xl md:text-7xl font-extrabold text-white/[0.07] tracking-tighter">GUNDAM</span>
-                </div>
-                <div className="absolute top-6 right-6 flex items-center gap-2">
-                  <span className="tag-chip-accent text-[10px]">{t.creative.projects.gundam.type}</span>
-                  <span className="font-display text-[10px] uppercase tracking-widest text-ink-faint border border-white/[0.06] px-2 py-1 rounded">
-                    ↗ {language === 'vi' ? 'Tab mới' : 'New tab'}
-                  </span>
-                </div>
-              </div>
-              <div className="p-8 md:p-10">
-                <h3 className="font-display text-xl md:text-2xl font-bold text-ink mb-4 tracking-tight group-hover:text-accent-light transition-colors duration-300">
-                  {t.creative.projects.gundam.title}
-                </h3>
-                <p className="text-sm text-ink-muted leading-[1.85] font-light mb-6 max-w-lg">
-                  {t.creative.projects.gundam.description}
-                </p>
-                <div className="flex flex-wrap gap-2 mb-6">
-                  {t.creative.projects.gundam.tags.map((tag) => (
-                    <span key={tag} className="tag-chip">{tag}</span>
-                  ))}
-                </div>
-                <div className="flex items-center gap-2 text-accent group-hover:gap-3 transition-all duration-300">
-                  <span className="font-display text-xs font-semibold uppercase tracking-widest">
-                    {t.creative.openDemo} <span className="text-ink-faint font-normal normal-case">{t.creative.newTab}</span>
-                  </span>
-                  <span>→</span>
-                </div>
-              </div>
-            </a>
+              </a>
+            ))}
           </div>
         </div>
       </section>
 
-      {/* Contact Section */}
-      <section id="contact" className="py-24 md:py-32 lg:py-40 bg-canvas-elevated/50 border-t border-white/[0.04]">
-        <div className="mx-auto w-full max-w-[1400px] px-6 md:px-12 lg:px-20">
-          <div className="reveal mb-16 md:mb-24">
-            <p className="section-label mb-4">06</p>
-            <h2 className="section-title">{t.contact.title}</h2>
-          </div>
-
-          <div className="grid lg:grid-cols-12 gap-16 lg:gap-20">
-            <div className="lg:col-span-5 reveal reveal-delay-1">
-              <h3 className="font-display text-2xl md:text-3xl font-bold text-ink mb-6 tracking-tight">
-                {t.contact.subtitle}
-              </h3>
-              <p className="text-sm text-ink-muted leading-[1.9] font-light mb-12 max-w-md">
-                {t.contact.description}
-              </p>
-              <div className="space-y-5">
-                {[
-                  { icon: FaPhone, text: '+84 865 957 009' },
-                  { icon: FaEnvelope, text: 'duclh.tech@gmail.com' },
-                  { icon: FaLinkedin, text: 'linkedin.com/in/duclehong' },
-                  { icon: FaMapMarkerAlt, text: t.about.locationText },
-                ].map(({ icon: Icon, text }) => (
-                  <div key={text} className="flex items-center gap-5 group cursor-default">
-                    <div className="w-10 h-10 border border-white/[0.06] flex items-center justify-center transition-all duration-300 group-hover:border-accent/30 group-hover:bg-accent/5">
-                      <Icon className="text-accent/70 text-sm group-hover:text-accent transition-colors duration-300" />
-                    </div>
-                    <span className="text-sm text-ink-muted group-hover:text-ink transition-colors duration-300 font-light tracking-wide">
-                      {text}
-                    </span>
-                  </div>
-                ))}
+      <section id="contact" className="border-t border-white/[0.06] bg-canvas-elevated/50 py-24 md:py-32">
+        <div className="mx-auto max-w-[1400px] px-5 md:px-10 lg:px-16">
+          <div className="reveal grid gap-12 lg:grid-cols-12">
+            <div className="lg:col-span-5">
+              <p className="section-label mb-4">{t.contact.label}</p>
+              <h2 className="section-title">{t.contact.title}</h2>
+              <p className="mt-7 max-w-md text-base leading-8 text-ink-muted">{t.contact.description}</p>
+              <div className="mt-10 space-y-4">
+                <a href="mailto:duclh.tech@gmail.com" className="flex items-center gap-4 text-sm text-ink-muted hover:text-ink">
+                  <FaEnvelope className="text-accent" /> duclh.tech@gmail.com
+                </a>
+                <a href="tel:+84865957009" className="flex items-center gap-4 text-sm text-ink-muted hover:text-ink">
+                  <FaPhone className="text-accent" /> +84 865 957 009
+                </a>
+                <p className="flex items-center gap-4 text-sm text-ink-muted">
+                  <FaMapMarkerAlt className="text-accent" /> {t.about.locationText}
+                </p>
               </div>
             </div>
 
-            <div className="lg:col-span-6 lg:col-start-7 reveal reveal-delay-2">
-              <div className="glass-panel p-8 md:p-12">
-                <form
-                  className="space-y-8"
-                  onSubmit={async (e) => {
-                    e.preventDefault()
-                    setSending(true)
-                    setSendStatus(null)
-                    try {
-                      const res = await fetch('/api/contact', {
-                        method: 'POST',
-                        headers: { 'Content-Type': 'application/json' },
-                        body: JSON.stringify({
-                          name: contactName,
-                          email: contactEmail,
-                          message: contactMessage,
-                          language,
-                          timestamp: new Date().toISOString(),
-                        }),
-                      })
-
-                      if (res.ok) {
-                        setSendStatus('SENT')
-                        setContactName('')
-                        setContactEmail('')
-                        setContactMessage('')
-                      } else {
-                        setSendStatus('ERROR')
-                      }
-                    } catch (err) {
-                      setSendStatus('ERROR')
-                    } finally {
-                      setSending(false)
-                    }
-                  }}
-                >
-                  <div>
-                    <label htmlFor="contact-name" className="block section-label mb-3">{t.contact.name}</label>
-                    <input
-                      id="contact-name"
-                      type="text"
-                      placeholder={t.contact.namePlaceholder}
-                      value={contactName}
-                      onChange={(e) => setContactName(e.target.value)}
-                      className="w-full px-5 py-4 border border-white/[0.06] bg-white/[0.02] text-sm text-ink font-light tracking-wide placeholder:text-ink-faint focus:outline-none focus:border-accent/30 transition-colors duration-300"
-                      required
-                    />
-                  </div>
-                  <div>
-                    <label htmlFor="contact-email" className="block section-label mb-3">{t.contact.email}</label>
-                    <input
-                      id="contact-email"
-                      type="email"
-                      placeholder={t.contact.emailPlaceholder}
-                      value={contactEmail}
-                      onChange={(e) => setContactEmail(e.target.value)}
-                      className="w-full px-5 py-4 border border-white/[0.06] bg-white/[0.02] text-sm text-ink font-light tracking-wide placeholder:text-ink-faint focus:outline-none focus:border-accent/30 transition-colors duration-300"
-                      required
-                    />
-                  </div>
-                  <div>
-                    <label htmlFor="contact-message" className="block section-label mb-3">{t.contact.message}</label>
-                    <textarea
-                      id="contact-message"
-                      placeholder={t.contact.messagePlaceholder}
-                      rows={4}
-                      value={contactMessage}
-                      onChange={(e) => setContactMessage(e.target.value)}
-                      className="w-full px-5 py-4 border border-white/[0.06] bg-white/[0.02] text-sm text-ink-muted font-light leading-relaxed placeholder:text-ink-faint resize-none focus:outline-none focus:border-accent/30 transition-colors duration-300"
-                      required
-                    />
-                  </div>
-                  <div>
-                    <button type="submit" className="btn-primary w-full" disabled={sending}>
-                      {sending ? 'Sending...' : t.contact.sendButton}
-                    </button>
-                  </div>
-
-                  {sendStatus === 'SENT' && (
-                    <p className="text-sm text-green-400">Message sent. Thank you!</p>
-                  )}
-                  {sendStatus === 'ERROR' && (
-                    <p className="text-sm text-rose-400">Failed to send. Try again later.</p>
-                  )}
-                </form>
-              </div>
+            <div className="lg:col-span-7">
+              <form className="border border-white/[0.08] p-6 md:p-9" onSubmit={submitContact}>
+                <div className="grid gap-6 md:grid-cols-2">
+                  <label className="section-label">
+                    {t.contact.name}
+                    <input name="name" required className="mt-3 w-full border border-white/[0.08] bg-white/[0.02] px-4 py-3.5 text-sm font-normal normal-case tracking-normal text-ink outline-none transition focus:border-accent/50" />
+                  </label>
+                  <label className="section-label">
+                    {t.contact.email}
+                    <input name="email" type="email" required className="mt-3 w-full border border-white/[0.08] bg-white/[0.02] px-4 py-3.5 text-sm font-normal normal-case tracking-normal text-ink outline-none transition focus:border-accent/50" />
+                  </label>
+                </div>
+                <label className="section-label mt-6 block">
+                  {t.contact.message}
+                  <textarea name="message" required rows={5} className="mt-3 w-full resize-none border border-white/[0.08] bg-white/[0.02] px-4 py-3.5 text-sm font-normal normal-case leading-7 tracking-normal text-ink outline-none transition focus:border-accent/50" />
+                </label>
+                <button type="submit" className="btn-primary mt-6 w-full" disabled={contactStatus === 'sending'}>
+                  {contactStatus === 'sending' ? t.contact.sending : t.contact.send}
+                </button>
+                {contactStatus === 'sent' && <p className="mt-4 text-sm text-signal">{t.contact.sent}</p>}
+                {contactStatus === 'error' && <p className="mt-4 text-sm text-rose-400">{t.contact.error}</p>}
+              </form>
             </div>
           </div>
         </div>
       </section>
 
-      {/* Footer */}
-      <footer className="py-12 md:py-16 border-t border-white/[0.04]">
-        <div className="mx-auto w-full max-w-[1400px] px-6 md:px-12 lg:px-20 flex flex-col md:flex-row items-center justify-between gap-4">
-          <p className="text-xs text-ink-faint tracking-wide font-light">
-            {t.footer.copyright}
-          </p>
-          <div className="flex items-center gap-6">
-            <a href="https://github.com" className="text-ink-faint hover:text-accent transition-colors duration-300" aria-label="GitHub">
-              <FaGithub className="text-lg" />
+      <footer className="border-t border-white/[0.06] py-10">
+        <div className="mx-auto flex max-w-[1400px] flex-col items-center justify-between gap-5 px-5 md:flex-row md:px-10 lg:px-16">
+          <p className="text-xs text-ink-faint">© 2026 Lê Hồng Đức</p>
+          <div className="flex items-center gap-5">
+            <a href="https://github.com/ducklh" target="_blank" rel="noopener noreferrer" aria-label="GitHub" className="text-ink-faint transition hover:text-accent">
+              <FaGithub />
             </a>
-            <a href="https://linkedin.com/in/duclehong" className="text-ink-faint hover:text-accent transition-colors duration-300" aria-label="LinkedIn">
-              <FaLinkedin className="text-lg" />
+            <a href="https://linkedin.com/in/duclehong" target="_blank" rel="noopener noreferrer" aria-label="LinkedIn" className="text-ink-faint transition hover:text-accent">
+              <FaLinkedin />
             </a>
-            <a href="mailto:duclh.tech@gmail.com" className="text-ink-faint hover:text-accent transition-colors duration-300" aria-label="Email">
-              <FaEnvelope className="text-lg" />
+            <a href="mailto:duclh.tech@gmail.com" aria-label="Email" className="text-ink-faint transition hover:text-accent">
+              <FaEnvelope />
             </a>
           </div>
         </div>
