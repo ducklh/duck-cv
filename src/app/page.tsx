@@ -360,11 +360,182 @@ function useReveal() {
   return ref
 }
 
+function useWinterSnow() {
+  const ref = useRef<HTMLCanvasElement>(null)
+
+  useEffect(() => {
+    const canvas = ref.current
+    if (!canvas) return
+
+    const context = canvas.getContext('2d')
+    if (!context) return
+
+    const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches
+    if (reduceMotion) return
+
+    let width = 0
+    let height = 0
+    let animationFrame = 0
+    let lastPointerTime = 0
+    let sparks: Array<{
+      x: number
+      y: number
+      vx: number
+      vy: number
+      radius: number
+      life: number
+      decay: number
+    }> = []
+    let flakes: Array<{
+      x: number
+      y: number
+      radius: number
+      speed: number
+      drift: number
+      phase: number
+      opacity: number
+    }> = []
+
+    const resize = () => {
+      const pixelRatio = Math.min(window.devicePixelRatio || 1, 2)
+      width = window.innerWidth
+      height = window.innerHeight
+      canvas.width = Math.floor(width * pixelRatio)
+      canvas.height = Math.floor(height * pixelRatio)
+      canvas.style.width = `${width}px`
+      canvas.style.height = `${height}px`
+      context.setTransform(pixelRatio, 0, 0, pixelRatio, 0, 0)
+
+      const targetCount = Math.min(150, Math.max(55, Math.floor((width * height) / 13000)))
+      flakes = Array.from({ length: targetCount }, () => ({
+        x: Math.random() * width,
+        y: Math.random() * height,
+        radius: 0.6 + Math.random() * 2.2,
+        speed: 0.25 + Math.random() * 0.85,
+        drift: 0.15 + Math.random() * 0.55,
+        phase: Math.random() * Math.PI * 2,
+        opacity: 0.25 + Math.random() * 0.55,
+      }))
+    }
+
+    const addCursorSnow = (x: number, y: number) => {
+      const now = performance.now()
+      if (now - lastPointerTime < 48) return
+      lastPointerTime = now
+
+      for (let i = 0; i < 2; i++) {
+        const angle = Math.random() * Math.PI * 2
+        const speed = 0.15 + Math.random() * 0.35
+        sparks.push({
+          x: x + (Math.random() - 0.5) * 12,
+          y: y + (Math.random() - 0.5) * 12,
+          vx: Math.cos(angle) * speed,
+          vy: Math.sin(angle) * speed - 0.15,
+          radius: 0.7 + Math.random() * 1.4,
+          life: 1,
+          decay: 0.018 + Math.random() * 0.018,
+        })
+      }
+    }
+
+    const addSnowBurst = (x: number, y: number) => {
+      const count = window.innerWidth < 768 ? 14 : 24
+      for (let i = 0; i < count; i++) {
+        const angle = (Math.PI * 2 * i) / count + (Math.random() - 0.5) * 0.25
+        const speed = 1.2 + Math.random() * 2.8
+        sparks.push({
+          x,
+          y,
+          vx: Math.cos(angle) * speed,
+          vy: Math.sin(angle) * speed - 0.7,
+          radius: 0.9 + Math.random() * 2.2,
+          life: 1,
+          decay: 0.012 + Math.random() * 0.012,
+        })
+      }
+    }
+
+    const handlePointerMove = (event: PointerEvent) => {
+      if (event.pointerType === 'touch') return
+      addCursorSnow(event.clientX, event.clientY)
+    }
+
+    const handlePointerDown = (event: PointerEvent) => {
+      addSnowBurst(event.clientX, event.clientY)
+    }
+
+    let previousTime = performance.now()
+    const draw = (time: number) => {
+      const elapsed = Math.min((time - previousTime) / 16.67, 2)
+      previousTime = time
+      context.clearRect(0, 0, width, height)
+
+      for (const flake of flakes) {
+        flake.y += flake.speed * elapsed
+        flake.x += Math.sin(time * 0.0007 + flake.phase) * flake.drift * elapsed
+
+        if (flake.y > height + 4) {
+          flake.y = -4
+          flake.x = Math.random() * width
+        }
+        if (flake.x > width + 4) flake.x = -4
+        if (flake.x < -4) flake.x = width + 4
+
+        context.beginPath()
+        context.arc(flake.x, flake.y, flake.radius, 0, Math.PI * 2)
+        context.fillStyle = `rgba(235, 247, 248, ${flake.opacity})`
+        context.fill()
+      }
+
+      for (let i = sparks.length - 1; i >= 0; i--) {
+        const spark = sparks[i]
+        spark.x += spark.vx * elapsed
+        spark.y += spark.vy * elapsed
+        spark.vy += 0.018 * elapsed
+        spark.life -= spark.decay * elapsed
+
+        if (spark.life <= 0) {
+          sparks.splice(i, 1)
+          continue
+        }
+
+        context.beginPath()
+        context.arc(spark.x, spark.y, spark.radius, 0, Math.PI * 2)
+        context.fillStyle = `rgba(225, 242, 244, ${spark.life * 0.9})`
+        context.fill()
+
+        context.beginPath()
+        context.arc(spark.x, spark.y, spark.radius * 3.2, 0, Math.PI * 2)
+        context.fillStyle = `rgba(196, 162, 101, ${spark.life * 0.08})`
+        context.fill()
+      }
+
+      animationFrame = window.requestAnimationFrame(draw)
+    }
+
+    resize()
+    window.addEventListener('resize', resize)
+    window.addEventListener('pointermove', handlePointerMove, { passive: true })
+    window.addEventListener('pointerdown', handlePointerDown, { passive: true })
+    animationFrame = window.requestAnimationFrame(draw)
+
+    return () => {
+      window.removeEventListener('resize', resize)
+      window.removeEventListener('pointermove', handlePointerMove)
+      window.removeEventListener('pointerdown', handlePointerDown)
+      window.cancelAnimationFrame(animationFrame)
+    }
+  }, [])
+
+  return ref
+}
+
 export default function Home() {
   const [language, setLanguage] = useState<'vi' | 'en'>('vi')
   const [contactStatus, setContactStatus] = useState<'idle' | 'sending' | 'sent' | 'error'>('idle')
   const [menuOpen, setMenuOpen] = useState(false)
   const mainRef = useReveal()
+  const winterSnowRef = useWinterSnow()
   const t = translations[language]
 
   const submitContact = async (event: React.FormEvent<HTMLFormElement>) => {
@@ -397,6 +568,7 @@ export default function Home() {
     <main ref={mainRef} className="relative min-h-screen overflow-x-hidden bg-canvas text-ink">
       <div className="ambient-glow" aria-hidden="true" />
       <div className="grain-overlay" aria-hidden="true" />
+      <canvas ref={winterSnowRef} className="winter-snow" aria-hidden="true" />
 
       <header className="fixed inset-x-0 top-0 z-50 border-b border-white/[0.06] bg-canvas/85 backdrop-blur-xl">
         <div className="mx-auto flex h-16 max-w-[1400px] items-center justify-between px-5 md:h-20 md:px-10 lg:px-16">
@@ -495,6 +667,14 @@ export default function Home() {
 
             <div className="lg:col-span-4">
               <div className="relative ml-auto w-full max-w-[320px]">
+                <div className="relative mb-1 w-full overflow-hidden bg-transparent" style={{ height: '320px' }}>
+                  <iframe
+                    src="/illustrator/christmas-ascii.html"
+                    title="Cảnh cây thông Giáng Sinh ASCII"
+                    className="h-full w-full border-0"
+                    loading="eager"
+                  />
+                </div>
                 <div className="aspect-[4/5] overflow-hidden border border-white/[0.09] bg-canvas-elevated">
                   <Image
                     src="/avatar.jpg"

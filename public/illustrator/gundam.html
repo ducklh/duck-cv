@@ -3,12 +3,12 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>3D Low-Poly Blueprint Gundam CAD</title>
+    <title>RX-78-2 Gundam — Realistic 3D Showcase</title>
     
     <!-- Tailwind CSS -->
     <script src="https://cdn.tailwindcss.com"></script>
     <!-- Google Fonts -->
-    <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:ital,wght@0,300;0,400;0,600;0,800;1,400&family=Caveat:wght@600;700&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:ital,wght@0,300;0,400;0,600;0,800;1,400&display=swap" rel="stylesheet">
     <!-- Font Awesome Icons -->
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     
@@ -60,28 +60,6 @@
             text-shadow: 0 0 4px rgba(0, 0, 0, 0.9);
         }
 
-        /* Manga Speech Callout Box Style */
-        .manga-speech-bubble {
-            font-family: 'Caveat', cursive, 'JetBrains Mono', monospace;
-            background: rgba(11, 25, 46, 0.9);
-            border: 2px solid rgba(56, 189, 248, 0.8);
-            box-shadow: 6px 6px 0px rgba(56, 189, 248, 0.25);
-            position: relative;
-            transform-origin: bottom left;
-        }
-
-        .manga-speech-bubble::after {
-            content: '';
-            position: absolute;
-            bottom: -14px;
-            left: 24px;
-            border-width: 14px 12px 0 0;
-            border-style: solid;
-            border-color: rgba(56, 189, 248, 0.8) transparent transparent transparent;
-            display: block;
-            width: 0;
-        }
-
         /* Range Slider Styling */
         input[type=range] {
             -webkit-appearance: none;
@@ -131,6 +109,7 @@
             background: rgba(56, 189, 248, 0.4);
             border-radius: 3px;
         }
+
     </style>
 
     <!-- Three.js & OrbitControls Libraries -->
@@ -148,20 +127,8 @@
     <!-- Dynamic 3D Vertex Labels Container -->
     <div id="vertex-labels-container" class="absolute inset-0 pointer-events-none z-20"></div>
 
-    <!-- Top Left Header & Manga Sketch Callout Box -->
+    <!-- Top Left Technical Header -->
     <div class="absolute top-6 left-6 z-30 pointer-events-auto flex flex-col gap-4 max-w-sm">
-        
-        <!-- Speech Callout Bubble (Sketch Reference replica) -->
-        <div id="speech-bubble-container" class="manga-speech-bubble p-3 rounded-lg border-2 text-cyan-200 transition-all duration-300">
-            <div class="flex justify-between items-center border-b border-cyan-500/30 pb-1 mb-1">
-                <span class="text-[10px] tracking-widest uppercase font-bold text-cyan-400 font-mono">DRAFTING NOTE // ANNOTATION</span>
-                <i class="fa-solid fa-quote-right text-xs text-cyan-400/60"></i>
-            </div>
-            <p id="speech-bubble-text" class="text-lg text-cyan-100 leading-snug tracking-wide font-semibold">
-                Đây - bi à~~...<br>Anh nhìn hơi lâu rồi đấy ♡
-            </p>
-        </div>
-
         <!-- Project Title Block -->
         <div class="hud-panel p-3.5 rounded-lg border border-cyan-500/40">
             <div class="flex items-center space-x-3 mb-1.5">
@@ -194,7 +161,7 @@
                 <div class="text-cyan-500">VANISHING APEX:</div>
                 <div class="text-right">NODE C (Z-AXIS)</div>
                 <div class="text-cyan-500">CHASSIS MESH:</div>
-                <div class="text-right">LOW-POLY VECTOR</div>
+                <div class="text-right">PBR ARMOR SYSTEM</div>
             </div>
             <div class="mt-2 border-t border-cyan-400/40 pt-1 flex justify-between items-center text-[9px] text-cyan-400/60">
                 <span>PROJECT: EARTH FEDERATION</span>
@@ -221,10 +188,10 @@
             <div>
                 <label class="text-[10px] font-semibold text-cyan-400 block mb-1 uppercase">Render Mode</label>
                 <select id="mode-select" class="w-full bg-slate-900/90 border border-cyan-500/50 rounded px-2 py-1.5 text-xs text-cyan-200 focus:outline-none focus:border-cyan-400 cursor-pointer">
-                    <option value="full">Blueprint Blueprint + Edges</option>
-                    <option value="wireframe">Pure Wireframe Vector</option>
-                    <option value="solid">Shaded Technical Solid</option>
-                    <option value="ghost">Ghost Transparency</option>
+                    <option value="full">Realistic PBR</option>
+                    <option value="wireframe">Wireframe</option>
+                    <option value="solid">Technical Solid</option>
+                    <option value="ghost">Ghost View</option>
                 </select>
             </div>
 
@@ -275,12 +242,6 @@
                 </div>
             </div>
 
-            <!-- Speech Bubble Customizer -->
-            <div class="space-y-1 pt-1 border-t border-cyan-500/20">
-                <label class="text-[10px] font-semibold text-cyan-400 block uppercase">Annotation Callout Text</label>
-                <input type="text" id="speech-input" value="Đây - bi à~~... Anh nhìn hơi lâu rồi đấy ♡" class="w-full bg-slate-900/90 border border-cyan-500/50 rounded px-2 py-1 text-xs text-cyan-200 focus:outline-none focus:border-cyan-400">
-            </div>
-
             <!-- Checkbox Toggles -->
             <div class="space-y-1 pt-1 border-t border-cyan-500/20 text-xs">
                 <label class="flex items-center space-x-2 text-cyan-300 cursor-pointer">
@@ -290,10 +251,6 @@
                 <label class="flex items-center space-x-2 text-cyan-300 cursor-pointer">
                     <input type="checkbox" id="toggle-labels" checked class="rounded accent-cyan-400 bg-slate-900 border-cyan-500">
                     <span class="text-[10px]">Show Dynamic Vertex Labels</span>
-                </label>
-                <label class="flex items-center space-x-2 text-cyan-300 cursor-pointer">
-                    <input type="checkbox" id="toggle-bubble" checked class="rounded accent-cyan-400 bg-slate-900 border-cyan-500">
-                    <span class="text-[10px]">Show Manga Speech Bubble</span>
                 </label>
                 <label class="flex items-center space-x-2 text-cyan-300 cursor-pointer">
                     <input type="checkbox" id="toggle-grid" checked class="rounded accent-cyan-400 bg-slate-900 border-cyan-500">
@@ -314,6 +271,7 @@
             <button data-view="isometric" class="view-btn active px-3 py-1.5 bg-cyan-500/20 text-cyan-300 rounded border border-cyan-500/40 hover:bg-cyan-500/30 transition">Perspective</button>
             <button data-view="front" class="view-btn px-3 py-1.5 text-cyan-400/80 rounded hover:bg-cyan-500/20 transition">Front</button>
             <button data-view="side" class="view-btn px-3 py-1.5 text-cyan-400/80 rounded hover:bg-cyan-500/20 transition">Side</button>
+            <button data-view="back" class="view-btn px-3 py-1.5 text-cyan-400/80 rounded hover:bg-cyan-500/20 transition">Back</button>
             <button data-view="top" class="view-btn px-3 py-1.5 text-cyan-400/80 rounded hover:bg-cyan-500/20 transition">Top</button>
         </div>
     </div>
@@ -383,262 +341,311 @@
             animateBreathing: true,
             showVanishing: true,
             showLabels: true,
-            showBubble: true,
             showGrid: true
         };
 
-        // --- Low-Poly Procedural RX-78-2 Gundam Generator ---
+        // --- Detailed Procedural RX-78-2 Mobile Suit ---
         function createGundamModel() {
             const masterGroup = new THREE.Group();
             gundamParts = {};
 
-            // Blueprint Solid Material
-            const solidMat = new THREE.MeshPhongMaterial({
-                color: palette.solid,
-                emissive: palette.solid,
-                emissiveIntensity: 0.15,
-                transparent: true,
-                opacity: 0.65,
-                flatShading: true
+            const whiteMat = new THREE.MeshPhysicalMaterial({
+                color: 0xf1f2ed, roughness: 0.28, metalness: 0.48,
+                clearcoat: 0.8, clearcoatRoughness: 0.18
             });
-
-            // Blueprint Sharp Line Edge Material
+            const navyMat = new THREE.MeshPhysicalMaterial({
+                color: 0x263f73, roughness: 0.32, metalness: 0.42,
+                clearcoat: 0.65, clearcoatRoughness: 0.2
+            });
+            const redMat = new THREE.MeshPhysicalMaterial({
+                color: 0xb62d35, roughness: 0.3, metalness: 0.38,
+                clearcoat: 0.72
+            });
+            const yellowMat = new THREE.MeshStandardMaterial({
+                color: 0xd7a82f, roughness: 0.26, metalness: 0.72
+            });
+            const gunmetalMat = new THREE.MeshStandardMaterial({
+                color: 0x20262d, roughness: 0.38, metalness: 0.82
+            });
+            const jointMat = new THREE.MeshStandardMaterial({
+                color: 0x11151a, roughness: 0.34, metalness: 0.88
+            });
+            const chromeMat = new THREE.MeshStandardMaterial({
+                color: 0xaeb7bc, roughness: 0.12, metalness: 1.0
+            });
+            const sensorMat = new THREE.MeshPhysicalMaterial({
+                color: 0x77e4ff, emissive: 0x19c9ff, emissiveIntensity: 2.2,
+                roughness: 0.08, metalness: 0.15, transmission: 0.15
+            });
             const lineMat = new THREE.LineBasicMaterial({
-                color: palette.edge,
-                linewidth: 1.5,
-                transparent: true,
-                opacity: 0.85
+                color: 0x8fc9d5, transparent: true, opacity: 0.32
             });
 
-            function makePart(geo, name, parent = masterGroup) {
-                const mesh = new THREE.Mesh(geo, solidMat);
-                const edges = new THREE.EdgesGeometry(geo, 15);
-                const line = new THREE.LineSegments(edges, lineMat);
-                mesh.add(line);
+            function bevelledBox(width, height, depth, radius, material) {
+                const r = Math.min(radius, width * 0.25, height * 0.25);
+                const shape = new THREE.Shape();
+                shape.moveTo(-width / 2 + r, -height / 2);
+                shape.lineTo(width / 2 - r, -height / 2);
+                shape.quadraticCurveTo(width / 2, -height / 2, width / 2, -height / 2 + r);
+                shape.lineTo(width / 2, height / 2 - r);
+                shape.quadraticCurveTo(width / 2, height / 2, width / 2 - r, height / 2);
+                shape.lineTo(-width / 2 + r, height / 2);
+                shape.quadraticCurveTo(-width / 2, height / 2, -width / 2, height / 2 - r);
+                shape.lineTo(-width / 2, -height / 2 + r);
+                shape.quadraticCurveTo(-width / 2, -height / 2, -width / 2 + r, -height / 2);
+                const geo = new THREE.ExtrudeGeometry(shape, {
+                    depth, bevelEnabled: true, bevelSegments: 3,
+                    bevelSize: 0.055, bevelThickness: 0.055, curveSegments: 6
+                });
+                geo.center();
+                return new THREE.Mesh(geo, material);
+            }
 
+            function makePart(geometry, name, parent, material, panelLines = true) {
+                const mesh = geometry.isBufferGeometry
+                    ? new THREE.Mesh(geometry, material)
+                    : geometry;
                 mesh.castShadow = true;
                 mesh.receiveShadow = true;
-
                 const partGroup = new THREE.Group();
                 partGroup.add(mesh);
+                let line = null;
+                if (panelLines) {
+                    const edges = new THREE.EdgesGeometry(mesh.geometry, 32);
+                    line = new THREE.LineSegments(edges, lineMat);
+                    line.renderOrder = 2;
+                    mesh.add(line);
+                }
                 parent.add(partGroup);
-
-                gundamParts[name] = { group: partGroup, mesh: mesh, line: line, origPos: partGroup.position.clone() };
+                gundamParts[name] = { group: partGroup, mesh, line, origPos: partGroup.position.clone() };
                 return partGroup;
             }
 
-            // --- 1. HEAD ASSEMBLY ---
-            const headGroup = new THREE.Group();
-            headGroup.position.set(0, 10.5, 0);
+            function addTrim(parent, width, height, depth, position, material = gunmetalMat) {
+                const trim = bevelledBox(width, height, depth, 0.04, material);
+                trim.position.copy(position);
+                parent.add(trim);
+                return trim;
+            }
 
-            // Main Helmet Helmet Base
-            const helmetGeo = new THREE.BoxGeometry(1.6, 1.4, 1.6);
-            makePart(helmetGeo, 'head_main', headGroup);
+            function addCylinder(parent, radiusTop, radiusBottom, height, position, material, segments = 16) {
+                const mesh = new THREE.Mesh(
+                    new THREE.CylinderGeometry(radiusTop, radiusBottom, height, segments),
+                    material
+                );
+                mesh.position.copy(position);
+                mesh.castShadow = true;
+                mesh.receiveShadow = true;
+                parent.add(mesh);
+                return mesh;
+            }
 
-            // Face Mask & Vents
-            const faceGeo = new THREE.BoxGeometry(1.0, 0.8, 0.6);
-            const facePart = makePart(faceGeo, 'head_face', headGroup);
-            facePart.position.set(0, -0.3, 0.6);
+            // Head assembly
+            const head = new THREE.Group();
+            head.position.set(0, 10.65, 0);
+            const headCore = new THREE.Mesh(new THREE.SphereGeometry(1.05, 24, 16), gunmetalMat);
+            headCore.scale.set(0.88, 0.78, 0.92);
+            headCore.castShadow = true;
+            head.add(headCore);
+            const helmet = bevelledBox(1.72, 1.18, 1.48, 0.32, whiteMat);
+            helmet.position.set(0, 0.18, 0);
+            head.add(helmet);
+            const face = bevelledBox(0.82, 0.64, 0.12, 0.16, redMat);
+            face.position.set(0, -0.28, 0.82);
+            head.add(face);
+            const chin = bevelledBox(0.48, 0.26, 0.18, 0.08, gunmetalMat);
+            chin.position.set(0, -0.68, 0.82);
+            head.add(chin);
+            [-0.28, 0.28].forEach(x => {
+                const eye = bevelledBox(0.28, 0.07, 0.035, 0.02, sensorMat);
+                eye.position.set(x, -0.18, 0.91);
+                head.add(eye);
+            });
+            const forehead = bevelledBox(0.42, 0.18, 0.12, 0.06, yellowMat);
+            forehead.position.set(0, 0.5, 0.79);
+            head.add(forehead);
+            const sensor = new THREE.Mesh(new THREE.SphereGeometry(0.12, 16, 8), sensorMat);
+            sensor.position.set(0, 0.5, 0.91);
+            head.add(sensor);
+            [-1, 1].forEach(side => {
+                const finShape = new THREE.Shape();
+                finShape.moveTo(0, 0);
+                finShape.lineTo(side * 1.18, 0.62);
+                finShape.lineTo(side * 0.82, 0.92);
+                finShape.lineTo(side * 0.18, 0.42);
+                finShape.closePath();
+                const finGeo = new THREE.ExtrudeGeometry(finShape, {
+                    depth: 0.11, bevelEnabled: true, bevelSegments: 2,
+                    bevelSize: 0.025, bevelThickness: 0.025
+                });
+                finGeo.center();
+                const fin = new THREE.Mesh(finGeo, yellowMat);
+                fin.position.set(side * 0.38, 0.95, 0.25);
+                fin.castShadow = true;
+                head.add(fin);
+            });
+            const crest = bevelledBox(0.24, 0.62, 0.15, 0.06, redMat);
+            crest.position.set(0, 0.78, 0.48);
+            head.add(crest);
+            masterGroup.add(head);
+            gundamParts.head_assembly = { group: head, origPos: head.position.clone() };
 
-            // Red Chin Piece
-            const chinGeo = new THREE.BoxGeometry(0.4, 0.4, 0.4);
-            const chinPart = makePart(chinGeo, 'head_chin', headGroup);
-            chinPart.position.set(0, -0.8, 0.8);
+            // Torso and chest
+            const torso = new THREE.Group();
+            torso.position.set(0, 7.55, 0);
+            const chestCore = bevelledBox(3.15, 2.05, 1.85, 0.28, gunmetalMat);
+            torso.add(chestCore);
+            [-1.15, 1.15].forEach(side => {
+                const chestPanel = bevelledBox(1.12, 1.55, 0.22, 0.22, whiteMat);
+                chestPanel.position.set(side, 0.05, 1.02);
+                chestPanel.rotation.z = side * -0.08;
+                torso.add(chestPanel);
+                const bluePanel = bevelledBox(0.42, 0.82, 0.26, 0.12, navyMat);
+                bluePanel.position.set(side * 0.86, -0.1, 1.18);
+                torso.add(bluePanel);
+                const vent = bevelledBox(0.46, 0.62, 0.08, 0.08, gunmetalMat);
+                vent.position.set(side * 0.54, -0.08, 1.31);
+                torso.add(vent);
+                for (let i = -1; i <= 1; i++) addTrim(vent, 0.28, 0.025, 0.06,
+                    new THREE.Vector3(0, i * 0.13, 0.08), chromeMat);
+            });
+            const chestRed = bevelledBox(0.44, 0.82, 0.28, 0.12, redMat);
+            chestRed.position.set(0, 0.42, 1.12);
+            torso.add(chestRed);
+            const cockpit = bevelledBox(0.58, 0.34, 0.2, 0.1, navyMat);
+            cockpit.position.set(0, 0.92, 0.92);
+            torso.add(cockpit);
+            const abdomen = bevelledBox(2.12, 1.48, 1.55, 0.24, whiteMat);
+            abdomen.position.set(0, -1.55, 0);
+            torso.add(abdomen);
+            [-1, 0, 1].forEach(i => addTrim(torso, 1.2, 0.08, 0.06,
+                new THREE.Vector3(0, -1.78 + i * 0.38, 0.84), gunmetalMat));
+            masterGroup.add(torso);
+            gundamParts.torso_assembly = { group: torso, origPos: torso.position.clone() };
 
-            // Classic RX-78-2 V-Fin Antennae
-            const vFinShape = new THREE.Shape();
-            vFinShape.moveTo(0, 0);
-            vFinShape.lineTo(2.2, 1.2);
-            vFinShape.lineTo(2.0, 1.6);
-            vFinShape.lineTo(0.3, 0.5);
-            vFinShape.lineTo(0, 0);
+            // Waist and skirt
+            const waist = new THREE.Group();
+            waist.position.set(0, 4.75, 0);
+            const waistCore = bevelledBox(2.22, 1.12, 1.72, 0.22, gunmetalMat);
+            waist.add(waistCore);
+            [-0.72, 0.72].forEach(side => {
+                const skirt = bevelledBox(1.12, 1.58, 0.28, 0.18, side < 0 ? navyMat : whiteMat);
+                skirt.position.set(side, -0.72, 0.92);
+                skirt.rotation.x = -0.12;
+                waist.add(skirt);
+                addTrim(skirt, 0.52, 0.08, 0.08, new THREE.Vector3(0, -0.42, 0.16), redMat);
+            });
+            [-1, 1].forEach(side => {
+                const sideSkirt = bevelledBox(0.34, 1.38, 1.42, 0.12, whiteMat);
+                sideSkirt.position.set(side * 1.18, -0.58, 0);
+                sideSkirt.rotation.z = side * -0.12;
+                waist.add(sideSkirt);
+                addTrim(sideSkirt, 0.08, 0.75, 0.06, new THREE.Vector3(side * 0.12, 0, 0.76), redMat);
+            });
+            masterGroup.add(waist);
+            gundamParts.waist_assembly = { group: waist, origPos: waist.position.clone() };
 
-            const extrudeSettings = { depth: 0.1, bevelEnabled: false };
-            const vFinGeoLeft = new THREE.ExtrudeGeometry(vFinShape, extrudeSettings);
-            const vFinLeft = makePart(vFinGeoLeft, 'vfin_left', headGroup);
-            vFinLeft.position.set(0, 0.3, 0.8);
+            // Arms and hands
+            [-1, 1].forEach(side => {
+                const arm = new THREE.Group();
+                arm.position.set(side * 2.75, 8.45, 0);
+                const shoulderJoint = new THREE.Mesh(new THREE.SphereGeometry(0.58, 18, 12), jointMat);
+                shoulderJoint.scale.set(1.05, 0.82, 1.05);
+                arm.add(shoulderJoint);
+                const shoulder = bevelledBox(1.72, 1.38, 1.85, 0.32, side > 0 ? whiteMat : whiteMat);
+                shoulder.position.set(side * 0.12, 0.12, 0);
+                shoulder.rotation.z = side * -0.12;
+                arm.add(shoulder);
+                addTrim(shoulder, 1.05, 0.1, 0.08, new THREE.Vector3(0, -0.34, 1.0), navyMat);
+                addCylinder(arm, 0.48, 0.42, 1.45,
+                    new THREE.Vector3(side * 0.08, -1.32, 0), gunmetalMat);
+                const upperPlate = bevelledBox(0.82, 1.55, 1.15, 0.22, whiteMat);
+                upperPlate.position.set(side * 0.08, -1.38, 0.08);
+                arm.add(upperPlate);
+                const elbow = new THREE.Mesh(new THREE.SphereGeometry(0.48, 18, 12), jointMat);
+                elbow.position.set(side * 0.08, -2.28, 0);
+                arm.add(elbow);
+                addTrim(elbow, 0.48, 0.1, 0.1, new THREE.Vector3(0, 0, 0.46), redMat);
+                const forearm = bevelledBox(1.16, 1.78, 1.22, 0.24, whiteMat);
+                forearm.position.set(side * 0.12, -3.42, 0.12);
+                arm.add(forearm);
+                const wrist = addCylinder(arm, 0.32, 0.32, 0.38,
+                    new THREE.Vector3(side * 0.12, -4.38, 0.12), gunmetalMat);
+                const hand = bevelledBox(0.76, 0.82, 0.72, 0.18, navyMat);
+                hand.position.set(side * 0.12, -4.92, 0.18);
+                arm.add(hand);
+                for (let finger = -1; finger <= 1; finger++) {
+                    const digit = bevelledBox(0.12, 0.48, 0.16, 0.05, gunmetalMat);
+                    digit.position.set(side * 0.12 + finger * 0.19, -5.28, 0.2);
+                    arm.add(digit);
+                }
+                masterGroup.add(arm);
+                gundamParts[side > 0 ? 'arm_l_assembly' : 'arm_r_assembly'] =
+                    { group: arm, origPos: arm.position.clone() };
+            });
 
-            // Mirror V-Fin Right
-            const vFinGeoRight = vFinGeoLeft.clone();
-            vFinGeoRight.scale(-1, 1, 1);
-            const vFinRight = makePart(vFinGeoRight, 'vfin_right', headGroup);
-            vFinRight.position.set(0, 0.3, 0.8);
+            // Legs
+            [-1, 1].forEach(side => {
+                const leg = new THREE.Group();
+                leg.position.set(side * 1.15, 3.55, 0);
+                const hip = new THREE.Mesh(new THREE.SphereGeometry(0.58, 18, 12), jointMat);
+                hip.position.set(0, 0.18, 0);
+                leg.add(hip);
+                const thighCore = bevelledBox(1.18, 2.42, 1.32, 0.28, gunmetalMat);
+                thighCore.position.set(0, -1.05, 0);
+                leg.add(thighCore);
+                const thigh = bevelledBox(1.34, 2.08, 0.42, 0.24, whiteMat);
+                thigh.position.set(side * 0.04, -1.05, 0.72);
+                leg.add(thigh);
+                addTrim(thigh, 0.72, 0.08, 0.08, new THREE.Vector3(0, -0.52, 0.22), navyMat);
+                const kneeJoint = new THREE.Mesh(new THREE.SphereGeometry(0.5, 18, 12), jointMat);
+                kneeJoint.position.set(0, -2.32, 0);
+                leg.add(kneeJoint);
+                const knee = bevelledBox(0.92, 0.86, 0.32, 0.18, yellowMat);
+                knee.position.set(0, -2.28, 0.72);
+                leg.add(knee);
+                const shinCore = bevelledBox(1.38, 2.72, 1.48, 0.28, gunmetalMat);
+                shinCore.position.set(0, -3.72, 0);
+                leg.add(shinCore);
+                const shin = bevelledBox(1.42, 2.32, 0.48, 0.24, whiteMat);
+                shin.position.set(0, -3.68, 0.78);
+                leg.add(shin);
+                addTrim(shin, 0.92, 0.08, 0.08, new THREE.Vector3(0, -0.58, 0.24), navyMat);
+                const ankle = new THREE.Mesh(new THREE.SphereGeometry(0.42, 16, 10), jointMat);
+                ankle.position.set(0, -5.16, 0);
+                leg.add(ankle);
+                const foot = bevelledBox(1.58, 0.68, 2.42, 0.22, whiteMat);
+                foot.position.set(0, -5.62, 0.52);
+                leg.add(foot);
+                const footRed = bevelledBox(0.68, 0.12, 1.2, 0.05, redMat);
+                footRed.position.set(0, -5.98, 1.1);
+                leg.add(footRed);
+                masterGroup.add(leg);
+                gundamParts[side > 0 ? 'leg_l_assembly' : 'leg_r_assembly'] =
+                    { group: leg, origPos: leg.position.clone() };
+            });
 
-            // Central V-Fin Crest Block
-            const crestGeo = new THREE.BoxGeometry(0.5, 0.6, 0.4);
-            const crestPart = makePart(crestGeo, 'vfin_crest', headGroup);
-            crestPart.position.set(0, 0.3, 0.85);
-
-            masterGroup.add(headGroup);
-            gundamParts['head_assembly'] = { group: headGroup, origPos: headGroup.position.clone() };
-
-
-            // --- 2. TORSO & CHEST ASSEMBLY ---
-            const torsoGroup = new THREE.Group();
-            torsoGroup.position.set(0, 7.5, 0);
-
-            // Upper Chest Armor Block
-            const chestGeo = new THREE.BoxGeometry(3.6, 2.2, 2.4);
-            makePart(chestGeo, 'chest_upper', torsoGroup);
-
-            // Chest Duct Vents (Left & Right)
-            const ventGeo = new THREE.BoxGeometry(1.0, 0.7, 0.3);
-            const ventL = makePart(ventGeo, 'vent_left', torsoGroup);
-            ventL.position.set(1.0, 0.2, 1.2);
-            const ventR = makePart(ventGeo, 'vent_right', torsoGroup);
-            ventR.position.set(-1.0, 0.2, 1.2);
-
-            // Abdomen Mid-section
-            const abGeo = new THREE.BoxGeometry(2.6, 1.8, 2.0);
-            const abPart = makePart(abGeo, 'abdomen', torsoGroup);
-            abPart.position.set(0, -1.8, 0);
-
-            // Collar Piece
-            const collarGeo = new THREE.BoxGeometry(2.0, 0.4, 1.8);
-            const collarPart = makePart(collarGeo, 'collar', torsoGroup);
-            collarPart.position.set(0, 1.2, 0);
-
-            masterGroup.add(torsoGroup);
-            gundamParts['torso_assembly'] = { group: torsoGroup, origPos: torsoGroup.position.clone() };
-
-
-            // --- 3. WAIST & SKIRT ARMOR ---
-            const waistGroup = new THREE.Group();
-            waistGroup.position.set(0, 4.5, 0);
-
-            // Central Waist Block
-            const waistCoreGeo = new THREE.BoxGeometry(2.4, 1.2, 2.0);
-            makePart(waistCoreGeo, 'waist_core', waistGroup);
-
-            // Front Skirt Armor Plates
-            const frontSkirtGeo = new THREE.BoxGeometry(1.1, 1.6, 0.3);
-            const fSkirtL = makePart(frontSkirtGeo, 'skirt_f_l', waistGroup);
-            fSkirtL.position.set(0.65, -0.8, 1.0);
-            fSkirtL.rotation.x = -0.2;
-
-            const fSkirtR = makePart(frontSkirtGeo, 'skirt_f_r', waistGroup);
-            fSkirtR.position.set(-0.65, -0.8, 1.0);
-            fSkirtR.rotation.x = -0.2;
-
-            // Side Skirt Armor Plates
-            const sideSkirtGeo = new THREE.BoxGeometry(0.3, 1.4, 1.6);
-            const sSkirtL = makePart(sideSkirtGeo, 'skirt_s_l', waistGroup);
-            sSkirtL.position.set(1.3, -0.7, 0);
-            sSkirtL.rotation.z = -0.15;
-
-            const sSkirtR = makePart(sideSkirtGeo, 'skirt_s_r', waistGroup);
-            sSkirtR.position.set(-1.3, -0.7, 0);
-            sSkirtR.rotation.z = 0.15;
-
-            masterGroup.add(waistGroup);
-            gundamParts['waist_assembly'] = { group: waistGroup, origPos: waistGroup.position.clone() };
-
-
-            // --- 4. ARMS & SHOULDERS ---
-            // Left Arm
-            const armLGroup = new THREE.Group();
-            armLGroup.position.set(2.8, 8.5, 0);
-
-            const shoulderPadGeo = new THREE.BoxGeometry(2.0, 1.8, 2.2);
-            makePart(shoulderPadGeo, 'shoulder_l', armLGroup);
-
-            const upperArmGeo = new THREE.CylinderGeometry(0.6, 0.6, 2.0, 8);
-            const uArmL = makePart(upperArmGeo, 'uarm_l', armLGroup);
-            uArmL.position.set(0, -1.8, 0);
-
-            const forearmGeo = new THREE.BoxGeometry(1.3, 2.2, 1.3);
-            const fArmL = makePart(forearmGeo, 'farm_l', armLGroup);
-            fArmL.position.set(0, -3.8, 0);
-
-            const handGeo = new THREE.BoxGeometry(0.8, 0.8, 0.8);
-            const handL = makePart(handGeo, 'hand_l', armLGroup);
-            handL.position.set(0, -5.2, 0);
-
-            masterGroup.add(armLGroup);
-            gundamParts['arm_l_assembly'] = { group: armLGroup, origPos: armLGroup.position.clone() };
-
-            // Right Arm
-            const armRGroup = new THREE.Group();
-            armRGroup.position.set(-2.8, 8.5, 0);
-
-            makePart(shoulderPadGeo, 'shoulder_r', armRGroup);
-
-            const uArmR = makePart(upperArmGeo, 'uarm_r', armRGroup);
-            uArmR.position.set(0, -1.8, 0);
-
-            const fArmR = makePart(forearmGeo, 'farm_r', armRGroup);
-            fArmR.position.set(0, -3.8, 0);
-
-            const handR = makePart(handGeo, 'hand_r', armRGroup);
-            handR.position.set(0, -5.2, 0);
-
-            masterGroup.add(armRGroup);
-            gundamParts['arm_r_assembly'] = { group: armRGroup, origPos: armRGroup.position.clone() };
-
-
-            // --- 5. LEGS & FEET ---
-            // Left Leg
-            const legLGroup = new THREE.Group();
-            legLGroup.position.set(1.2, 3.2, 0);
-
-            const thighGeo = new THREE.BoxGeometry(1.4, 3.0, 1.5);
-            makePart(thighGeo, 'thigh_l', legLGroup);
-
-            const kneeCapGeo = new THREE.BoxGeometry(1.1, 1.0, 0.6);
-            const kneeL = makePart(kneeCapGeo, 'knee_l', legLGroup);
-            kneeL.position.set(0, -1.6, 0.8);
-
-            const shinGeo = new THREE.BoxGeometry(1.6, 3.8, 1.8);
-            const shinL = makePart(shinGeo, 'shin_l', legLGroup);
-            shinL.position.set(0, -3.4, 0);
-
-            const footGeo = new THREE.BoxGeometry(1.6, 0.9, 2.8);
-            const footL = makePart(footGeo, 'foot_l', legLGroup);
-            footL.position.set(0, -5.6, 0.4);
-
-            masterGroup.add(legLGroup);
-            gundamParts['leg_l_assembly'] = { group: legLGroup, origPos: legLGroup.position.clone() };
-
-            // Right Leg
-            const legRGroup = new THREE.Group();
-            legRGroup.position.set(-1.2, 3.2, 0);
-
-            makePart(thighGeo, 'thigh_r', legRGroup);
-
-            const kneeR = makePart(kneeCapGeo, 'knee_r', legRGroup);
-            kneeR.position.set(0, -1.6, 0.8);
-
-            const shinR = makePart(shinGeo, 'shin_r', legRGroup);
-            shinR.position.set(0, -3.4, 0);
-
-            const footR = makePart(footGeo, 'foot_r', legRGroup);
-            footR.position.set(0, -5.6, 0.4);
-
-            masterGroup.add(legRGroup);
-            gundamParts['leg_r_assembly'] = { group: legRGroup, origPos: legRGroup.position.clone() };
-
-
-            // --- 6. BACKPACK & BEAM SABERS ---
-            const backpackGroup = new THREE.Group();
-            backpackGroup.position.set(0, 7.8, -1.4);
-
-            const packGeo = new THREE.BoxGeometry(2.4, 2.6, 1.2);
-            makePart(packGeo, 'backpack_main', backpackGroup);
-
-            // Dual Beam Saber Hilts
-            const saberHiltGeo = new THREE.CylinderGeometry(0.2, 0.2, 2.2, 8);
-            const hiltL = makePart(saberHiltGeo, 'saber_hilt_l', backpackGroup);
-            hiltL.position.set(0.8, 1.8, -0.2);
-            hiltL.rotation.x = -0.3;
-            hiltL.rotation.z = 0.2;
-
-            const hiltR = makePart(saberHiltGeo, 'saber_hilt_r', backpackGroup);
-            hiltR.position.set(-0.8, 1.8, -0.2);
-            hiltR.rotation.x = -0.3;
-            hiltR.rotation.z = -0.2;
-
-            masterGroup.add(backpackGroup);
-            gundamParts['backpack_assembly'] = { group: backpackGroup, origPos: backpackGroup.position.clone() };
+            // Backpack and thrusters
+            const backpack = new THREE.Group();
+            backpack.position.set(0, 7.75, -1.45);
+            const packCore = bevelledBox(2.36, 2.18, 0.72, 0.22, navyMat);
+            backpack.add(packCore);
+            [-1, 1].forEach(side => {
+                const wing = bevelledBox(0.62, 2.15, 0.52, 0.16, whiteMat);
+                wing.position.set(side * 1.18, 0.2, -0.1);
+                wing.rotation.z = side * -0.12;
+                backpack.add(wing);
+                addCylinder(backpack, 0.26, 0.38, 1.18,
+                    new THREE.Vector3(side * 0.86, -0.72, -0.45), gunmetalMat);
+                const nozzle = new THREE.Mesh(new THREE.CylinderGeometry(0.22, 0.34, 0.32, 16), chromeMat);
+                nozzle.position.set(side * 0.86, -1.42, -0.45);
+                backpack.add(nozzle);
+                const hilt = addCylinder(backpack, 0.1, 0.1, 1.72,
+                    new THREE.Vector3(side * 0.72, 1.72, -0.06), gunmetalMat);
+                hilt.rotation.z = side * 0.18;
+            });
+            masterGroup.add(backpack);
+            gundamParts.backpack_assembly = { group: backpack, origPos: backpack.position.clone() };
 
             return masterGroup;
         }
@@ -851,6 +858,11 @@
             renderer.setSize(width, height);
             renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
             renderer.setClearColor(palette.bg, 1.0);
+            renderer.shadowMap.enabled = true;
+            renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+            renderer.outputEncoding = THREE.sRGBEncoding;
+            renderer.toneMapping = THREE.ACESFilmicToneMapping;
+            renderer.toneMappingExposure = 1.12;
             container.appendChild(renderer.domElement);
 
             controls = new THREE.OrbitControls(camera, renderer.domElement);
@@ -862,17 +874,37 @@
             ctx = canvas2d.getContext('2d');
             resizeDraftingCanvas();
 
-            // Ambient & Directional Lighting
-            const ambientLight = new THREE.AmbientLight(0xffffff, 0.7);
+            // Studio-style PBR lighting
+            const ambientLight = new THREE.HemisphereLight(0xd8efff, 0x111827, 1.15);
             scene.add(ambientLight);
 
-            const dirLight1 = new THREE.DirectionalLight(0xffffff, 0.8);
+            const dirLight1 = new THREE.DirectionalLight(0xffffff, 3.0);
             dirLight1.position.set(20, 40, 20);
+            dirLight1.castShadow = true;
+            dirLight1.shadow.mapSize.set(2048, 2048);
+            dirLight1.shadow.camera.left = -18;
+            dirLight1.shadow.camera.right = 18;
+            dirLight1.shadow.camera.top = 22;
+            dirLight1.shadow.camera.bottom = -8;
+            dirLight1.shadow.bias = -0.0004;
             scene.add(dirLight1);
 
-            const dirLight2 = new THREE.DirectionalLight(0x38bdf8, 0.4);
-            dirLight2.position.set(-20, -10, -20);
+            const dirLight2 = new THREE.DirectionalLight(0x38bdf8, 1.1);
+            dirLight2.position.set(-18, 18, -12);
             scene.add(dirLight2);
+
+            const rimLight = new THREE.DirectionalLight(0x9edcff, 1.4);
+            rimLight.position.set(8, 12, -28);
+            scene.add(rimLight);
+
+            const shadowPlane = new THREE.Mesh(
+                new THREE.PlaneGeometry(80, 80),
+                new THREE.ShadowMaterial({ opacity: 0.28 })
+            );
+            shadowPlane.rotation.x = -Math.PI / 2;
+            shadowPlane.position.y = -2.48;
+            shadowPlane.receiveShadow = true;
+            scene.add(shadowPlane);
 
             // Construct 3D Gundam Model
             gundamGroup = createGundamModel();
@@ -906,7 +938,7 @@
         function updateExplodeAmount() {
             const amt = options.explodeAmount;
 
-            // Explode arms outwards
+            // Armor assemblies separate radially around the mechanical skeleton.
             if (gundamParts['arm_l_assembly']) {
                 gundamParts['arm_l_assembly'].group.position.x = gundamParts['arm_l_assembly'].origPos.x + amt * 3.5;
             }
@@ -922,6 +954,12 @@
             // Explode backpack backwards
             if (gundamParts['backpack_assembly']) {
                 gundamParts['backpack_assembly'].group.position.z = gundamParts['backpack_assembly'].origPos.z - amt * 3.0;
+            }
+            if (gundamParts['torso_assembly']) {
+                gundamParts['torso_assembly'].group.position.z = gundamParts['torso_assembly'].origPos.z + amt * 0.6;
+            }
+            if (gundamParts['waist_assembly']) {
+                gundamParts['waist_assembly'].group.position.z = gundamParts['waist_assembly'].origPos.z + amt * 1.1;
             }
 
             // Explode legs outwards & down
@@ -942,33 +980,38 @@
         }
 
         function updateDisplayModes() {
-            Object.values(gundamParts).forEach(part => {
-                if (!part.mesh) return;
-
+            gundamGroup.traverse((object) => {
+                if (!object.isMesh) return;
                 switch (options.mode) {
                     case 'full':
-                        part.mesh.visible = true;
-                        part.mesh.material.transparent = true;
-                        part.mesh.material.opacity = 0.65;
-                        part.line.visible = true;
+                        object.visible = true;
+                        if (object.material && 'transparent' in object.material) {
+                            object.material.transparent = false;
+                            object.material.opacity = 1.0;
+                        }
                         break;
                     case 'wireframe':
-                        part.mesh.visible = false;
-                        part.line.visible = true;
+                        object.visible = false;
                         break;
                     case 'solid':
-                        part.mesh.visible = true;
-                        part.mesh.material.transparent = false;
-                        part.mesh.material.opacity = 1.0;
-                        part.line.visible = true;
+                        object.visible = true;
+                        if (object.material && 'transparent' in object.material) {
+                            object.material.transparent = false;
+                            object.material.opacity = 1.0;
+                        }
                         break;
                     case 'ghost':
-                        part.mesh.visible = true;
-                        part.mesh.material.transparent = true;
-                        part.mesh.material.opacity = 0.2;
-                        part.line.visible = true;
+                        object.visible = true;
+                        if (object.material && 'transparent' in object.material) {
+                            object.material.transparent = true;
+                            object.material.opacity = 0.22;
+                            object.material.depthWrite = false;
+                        }
                         break;
                 }
+            });
+            gundamGroup.traverse((object) => {
+                if (object.isLineSegments) object.visible = options.mode !== 'full';
             });
         }
 
@@ -979,13 +1022,9 @@
             renderer.setClearColor(palette.bg, 1.0);
             scene.fog.color.set(palette.bg);
 
-            Object.values(gundamParts).forEach(part => {
-                if (part.mesh) {
-                    part.mesh.material.color.set(palette.solid);
-                    part.mesh.material.emissive.set(palette.solid);
-                }
-                if (part.line) {
-                    part.line.material.color.set(palette.edge);
+            gundamGroup.traverse((object) => {
+                if (object.isLineSegments && object.material) {
+                    object.material.color.set(palette.edge);
                 }
             });
 
@@ -1022,6 +1061,9 @@
                     break;
                 case 'side':
                     targetPos.set(36, 6, 0);
+                    break;
+                case 'back':
+                    targetPos.set(0, 7, -36);
                     break;
                 case 'top':
                     targetPos.set(0, 42, 0.1);
@@ -1090,10 +1132,6 @@
                 options.animateBreathing = e.target.checked;
             });
 
-            document.getElementById('speech-input').addEventListener('input', (e) => {
-                document.getElementById('speech-bubble-text').innerText = e.target.value;
-            });
-
             document.getElementById('toggle-vanishing').addEventListener('change', (e) => {
                 options.showVanishing = e.target.checked;
                 if (vanishingLinesGroup) vanishingLinesGroup.visible = options.showVanishing;
@@ -1101,11 +1139,6 @@
 
             document.getElementById('toggle-labels').addEventListener('change', (e) => {
                 options.showLabels = e.target.checked;
-            });
-
-            document.getElementById('toggle-bubble').addEventListener('change', (e) => {
-                options.showBubble = e.target.checked;
-                document.getElementById('speech-bubble-container').style.display = options.showBubble ? 'block' : 'none';
             });
 
             document.getElementById('toggle-grid').addEventListener('change', (e) => {
@@ -1132,6 +1165,7 @@
                 const hud = document.getElementById('hud-controls');
                 hud.classList.toggle('hidden');
             });
+
         }
 
         function animate() {
@@ -1147,7 +1181,8 @@
                 // Subtle breathing motion
                 const breath = Math.sin(animationTime * 2) * 0.15;
                 gundamParts['torso_assembly'].group.position.y = gundamParts['torso_assembly'].origPos.y + breath * 0.5;
-                gundamParts['head_assembly'].group.position.y = gundamParts['head_assembly'].origPos.y + breath * 0.5;
+                gundamParts['head_assembly'].group.position.y =
+                    gundamParts['head_assembly'].origPos.y + options.explodeAmount * 3.0 + breath * 0.5;
                 
                 // Arm slight sway
                 if (gundamParts['arm_l_assembly'] && gundamParts['arm_r_assembly']) {
