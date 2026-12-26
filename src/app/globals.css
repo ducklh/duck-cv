@@ -12,6 +12,7 @@
 @layer base {
   html {
     scroll-behavior: smooth;
+    scroll-padding-top: 5rem;
   }
 
   body {
@@ -49,27 +50,6 @@
       radial-gradient(ellipse 50% 60% at 50% 100%, rgba(196, 162, 101, 0.04), transparent 50%);
   }
 
-  .winter-snow {
-    position: fixed;
-    inset: 0;
-    z-index: 45;
-    width: 100%;
-    height: 100%;
-    pointer-events: none;
-  }
-
-  .glass-panel {
-    @apply border border-white/[0.06] bg-white/[0.02] backdrop-blur-xl;
-  }
-
-  .glass-panel-hover {
-    @apply glass-panel transition-all duration-500 ease-editorial;
-  }
-
-  .glass-panel-hover:hover {
-    @apply -translate-y-1 border-accent/20 bg-white/[0.04] shadow-[0_24px_48px_-12px_rgba(0,0,0,0.5)];
-  }
-
   .section-label {
     @apply font-display text-[11px] font-semibold uppercase tracking-[0.25em] text-accent;
   }
@@ -94,21 +74,23 @@
     @apply inline-flex items-center justify-center border border-white/10 px-8 py-3.5 font-display text-sm font-semibold uppercase tracking-widest text-ink-muted transition-all duration-500 ease-editorial hover:-translate-y-0.5 hover:border-white/25 hover:bg-white/[0.04] hover:text-ink;
   }
 
-  .reveal {
-    opacity: 0;
-    transform: translateY(28px);
-    transition:
-      opacity 0.9s cubic-bezier(0.16, 1, 0.3, 1),
-      transform 0.9s cubic-bezier(0.16, 1, 0.3, 1);
-  }
+}
 
-  .reveal.visible {
-    opacity: 1;
-    transform: translateY(0);
-  }
+:lang(ja):is(h1, h2, h3) {
+  line-height: 1.35;
+  letter-spacing: normal;
+  text-wrap: balance;
+}
 
-  .reveal-delay-1 { transition-delay: 0.1s; }
-  .reveal-delay-2 { transition-delay: 0.2s; }
-  .reveal-delay-3 { transition-delay: 0.3s; }
-  .reveal-delay-4 { transition-delay: 0.4s; }
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  .grain-overlay { animation: none; }
+}
+
+.hero-copy:lang(ja) {
+  container-type: inline-size;
+}
+
+.hero-copy:lang(ja) h1 {
+  font-size: min(10.8cqw, 5.5rem);
 }

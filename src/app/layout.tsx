@@ -81,7 +81,7 @@ export default function RootLayout({
                   "@type": "WebSite",
                   name: "Lê Hồng Đức",
                   url: "https://duclh.io.vn",
-                  inLanguage: ["vi", "en"],
+                  inLanguage: ["vi", "en", "ja"],
                 },
               ],
             }),
